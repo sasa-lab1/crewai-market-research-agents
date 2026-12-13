@@ -1,0 +1,114 @@
+{
+ "evidence": [
+  {
+   "id": "E1",
+   "question": "Q1 (TAM/SAM/SOM)",
+   "claim": "Fact.MR reports the global AI meeting assistants market at USD 3.40 billion in 2026 and forecasts USD 24.84 billion by 2036 with a 22.0% CAGR (2026–2036).",
+   "source_title": "AI Meeting Assistants Market Size, Share & Forecast 2036 | Fact.MR",
+   "url": "https://www.factmr.com/report/ai-meeting-assistants-market",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Fact.MR is a market-research provider; use as secondary source for TAM inputs and triangulate with other industry reports and primary data (SBA/Census) when building SAM/SOM."
+  },
+  {
+   "id": "E2",
+   "question": "Q2 (SMB counts & segmentation)",
+   "claim": "The U.S. Census Bureau reports there were 5.58 million U.S. firms with at least one employee but fewer than 500 employees in 2023, a key population for the SMB productivity market.",
+   "source_title": "Census Bureau Provides Resources, Data Tools, Website for Small Businesses",
+   "url": "https://www.census.gov/library/stories/2026/05/small-business-week.html",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Census is a primary statistical source for counts by employer-size; use for SAM construction and segmentation by establishment size."
+  },
+  {
+   "id": "E3",
+   "question": "Q3 (Use cases / workflows)",
+   "claim": "Otter.ai's product and pricing page lists live transcription, speaker identification, AI meeting summaries, AI chat across meetings, and CRM integrations—illustrating core meeting-assistant use cases (transcription, summarization, searchable notes, CRM workflows).",
+   "source_title": "Pricing | Otter.ai",
+   "url": "https://otter.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Company pricing/product pages are primary evidence of supported workflows and typical feature packaging for SMB users."
+  },
+  {
+   "id": "E4",
+   "question": "Q4 (Competitive pricing landscape)",
+   "claim": "Fireflies.ai publishes Free, Pro (listed at $10 per seat/month billed annually), Business ($19 per seat/month billed annually), and Enterprise tiers, with Enterprise offering HIPAA-ready options (BAA) for large organizations.",
+   "source_title": "Pricing & Plans | Fireflies.ai",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Vendor pricing pages show market price anchors for SMB-focused tiers; use these examples when designing pricing experiments and Van Westendorp ranges."
+  },
+  {
+   "id": "E5",
+   "question": "Q5 (Price points / sensitivity signals)",
+   "claim": "Fathom's public pricing page lists a Team tier at $19/month ($15/month when billed annually), showing a common SMB team price point (~$10–$25 per user/month for team-focused plans).",
+   "source_title": "Fathom Pricing 2026: Free Plan or Plans from $15/mo",
+   "url": "https://www.fathom.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This vendor example provides an observed price anchor for SMB teams; aggregate multiple vendors for a market distribution before final survey ranges."
+  },
+  {
+   "id": "E6",
+   "question": "Q6 (Packaging / feature model patterns)",
+   "claim": "Avoma's pricing page shows a per-'recorder' seat pricing model (Startup $19 per recorder seat/month billed annually) with free viewer seats, illustrating a recorder-seat + viewer distinction used in packaging.",
+   "source_title": "Avoma Pricing — Flexible & Affordable Plans",
+   "url": "https://www.avoma.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Recorder-seat pricing and free viewer roles are packaging patterns to consider for SMB plans (reduces cost for passive users)."
+  },
+  {
+   "id": "E7",
+   "question": "Q7 (State recording-consent regimes)",
+   "claim": "Matthiesen, Wickert & Lehrer S.C. maintain a widely-cited PDF chart titled 'RECORDING CONVERSATIONS IN ALL 50 STATES' that compiles state-by-state consent requirements for recording conversations.",
+   "source_title": "RECORDING CONVERSATIONS IN ALL 50 STATES (PDF) — Matthiesen, Wickert & Lehrer S.C.",
+   "url": "https://www.mwl-law.com/wp-content/uploads/2018/02/RECORDING-CONVERSATIONS-CHART.pdf",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This is a secondary, commonly-cited compilation (2018); statutory verification from each state's code or state AG guidance is recommended before relying on it for product compliance decisions because laws and interpretations change."
+  },
+  {
+   "id": "E8",
+   "question": "Q8 (California privacy law / HIPAA implications for recordings)",
+   "claim": "The California Attorney General's CCPA page confirms the CPRA (amendment to the CCPA) took effect January 1, 2023 and added consumer rights including the right to limit use/disclosure of sensitive personal information.",
+   "source_title": "California Consumer Privacy Act (CCPA) | State of California - Department of Justice - Office of the Attorney General",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "CPRA expanded CCPA protections (effective 1/1/2023); for recordings, evaluate whether recorded voice or derived identifiers qualify as 'sensitive personal information' under CPRA and consult counsel for obligations (notice, purpose limitation, consumer requests)."
+  },
+  {
+   "id": "E9",
+   "question": "Q9 (Onboarding & churn / post-sales friction)",
+   "claim": "Avoma's plans advertise 'Concierge Onboarding & Training' and a 'Designated Success Manager' on Enterprise, indicating vendors treat onboarding and dedicated success resources as enterprise-level churn-reduction levers.",
+   "source_title": "Avoma Pricing — Flexible & Affordable Plans",
+   "url": "https://www.avoma.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Vendor product pages reveal common post-sales offerings; combine with qualitative interviews to quantify onboarding time and churn drivers for SMBs."
+  },
+  {
+   "id": "E10",
+   "question": "Q10 (Pricing research & experiments design)",
+   "claim": "Fireflies' pricing blog outlines decision frameworks for choosing between monthly and annual billing and explains plan feature differences, which is useful when designing Van Westendorp/conjoint survey questions about billing cadence and packaging.",
+   "source_title": "Fireflies Pricing: Which Plan is Right For You? | Fireflies.ai (Blog)",
+   "url": "https://fireflies.ai/blog/fireflies-pricing-which-plan-is-right-for-you",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Vendor-published pricing guidance helps craft realistic survey scenarios (annual vs monthly, feature trade-offs); for rigorous price-sensitivity testing, combine with blinded conjoint/vignettes and 100–300 SMB respondents as planned."
+  }
+ ]
+}

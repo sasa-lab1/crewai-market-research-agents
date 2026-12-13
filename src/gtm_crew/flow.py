@@ -77,6 +77,31 @@ def _parse_json(text: str) -> dict:
     return json.loads(text[start_i:end_i + 1])
 
 
+def compute_quality(research_plan: str, evidence: list[dict], links: dict) -> dict:
+    """KPIs from the plan, the evidence items and a check_links result. No LLM."""
+    questions = set(re.findall(r"\bQ(\d+)\b", research_plan))
+    broken = set(links.get("broken", []))
+    good = [e for e in evidence if e.get("verified") is True and e.get("url") and e["url"] not in broken]
+
+    def qnum(e):  # "Q3", "q3", "3" and "Q3 (pricing)" all mean question 3
+        m = re.search(r"\d+", str(e.get("question", "")))
+        return m.group(0) if m else None
+
+    answered = {qnum(e) for e in good} & questions
+    top_tier = [e for e in good if e.get("source_tier") in ("primary", "top-tier")]
+    return {
+        "questions": len(questions),
+        "questions_answered_with_sources": len(answered),
+        "coverage_pct": round(100 * len(answered) / max(len(questions), 1), 1),
+        "evidence_items": len(evidence),
+        "verified_with_working_link": len(good),
+        "primary_or_top_tier_pct": round(100 * len(top_tier) / max(len(good), 1), 1),
+        "links_checked": links.get("checked", 0),
+        "broken_links": sorted(broken),
+        "unverified_ids": [e.get("id") for e in evidence if e.get("verified") is not True],
+    }
+
+
 class GtmFlow(Flow[GtmState]):
 
     # ---- helpers -----------------------------------------------------------
@@ -127,8 +152,12 @@ class GtmFlow(Flow[GtmState]):
             raise
         seconds = time.perf_counter() - t0
 
+        # The agents share one LLM object whose usage counter is cumulative across steps,
+        # so this step's usage is the difference from the running total before it.
         u = result.token_usage
-        p, c = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
+        cum_p, cum_c = (u.prompt_tokens, u.completion_tokens) if u else (0, 0)
+        p = cum_p - sum(m.prompt_tokens for m in self.state.metrics)
+        c = cum_c - sum(m.completion_tokens for m in self.state.metrics)
         cost = p / 1e6 * PRICE_IN + c / 1e6 * PRICE_OUT
         self.state.metrics.append(StepMetric(step=step, seconds=round(seconds, 1), prompt_tokens=p,
                                              completion_tokens=c, cost_usd=round(cost, 4), attempts=attempts))
@@ -182,26 +211,8 @@ class GtmFlow(Flow[GtmState]):
     def quality_check(self):
         """No LLM: measure coverage and source quality, and check every cited link."""
         evidence = json.loads(self.state.evidence_json).get("evidence", [])
-        questions = sorted(set(re.findall(r"\bQ(\d+)\b", self.state.research_plan)), key=int)
-
         links = check_links([e.get("url", "") for e in evidence])
-        broken = set(links["broken"])
-        good = [e for e in evidence
-                if e.get("verified") is True and e.get("url") and e["url"] not in broken]
-        answered = {str(e.get("question", "")).lstrip("Q") for e in good}
-        top_tier = [e for e in good if e.get("source_tier") in ("primary", "top-tier")]
-
-        self.state.quality = {
-            "questions": len(questions),
-            "questions_answered_with_sources": len(answered & set(questions)),
-            "coverage_pct": round(100 * len(answered & set(questions)) / max(len(questions), 1), 1),
-            "evidence_items": len(evidence),
-            "verified_with_working_link": len(good),
-            "primary_or_top_tier_pct": round(100 * len(top_tier) / max(len(good), 1), 1),
-            "links_checked": links["checked"],
-            "broken_links": sorted(broken),
-            "unverified_ids": [e.get("id") for e in evidence if e.get("verified") is not True],
-        }
+        self.state.quality = compute_quality(self.state.research_plan, evidence, links)
         log.info("quality: %s", {k: v for k, v in self.state.quality.items() if not isinstance(v, list)})
         self._save("02b_quality_report.json", json.dumps(self.state.quality, indent=1))
 

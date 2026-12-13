@@ -36,6 +36,9 @@ research_task:
     finish, run check_links on all the URLs you cite and replace or drop any
     that are broken.
 
+    If a tool returns an error twice in a row (for example a search API
+    that rejects its key), stop using that tool and continue with the others.
+
     Rules: one evidence item per fact, each with a unique ID (E1, E2, ...).
     Never invent a URL. If a fact cannot be verified, set "verified" to false
     and explain in "notes". Aim for at least one verified evidence item per

@@ -196,7 +196,8 @@ try { links = JSON.parse($json.result.content[0].text); } catch (e) {}
 const broken = new Set(links.broken || []);
 const ev = p.evidence.evidence || [];
 const good = ev.filter(e => e.verified === true && e.url && !broken.has(e.url));
-const answered = new Set(good.map(e => String(e.question || '').replace(/^Q/, '')));
+// "Q3", "3" and "Q3 (pricing)" all mean question 3
+const answered = new Set(good.map(e => (String(e.question || '').match(/\\d+/) || [null])[0]));
 const answeredCount = p.questions.filter(q => answered.has(q)).length;
 const topTier = good.filter(e => ['primary', 'top-tier'].includes(e.source_tier)).length;
 const quality = {

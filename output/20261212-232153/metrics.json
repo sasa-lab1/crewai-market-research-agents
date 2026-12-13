@@ -1,0 +1,65 @@
+{
+ "run_dir": "output\\20261212-232153",
+ "inputs": {
+  "product": "An AI-powered meeting notes and action-item assistant for small businesses",
+  "market": "United States SMB productivity software",
+  "brief": "We are launching a low-cost AI meeting assistant that records, transcribes and summarises meetings and pushes action items to common task tools. We need to understand the competitive landscape and pricing, and draft a GTM plan for launch."
+ },
+ "latency_min": 4.32,
+ "total_tokens": 285006,
+ "total_cost_usd": 0.2457,
+ "budget_cap_usd": 1.0,
+ "quality": {
+  "questions": 10,
+  "questions_answered_with_sources": 0,
+  "coverage_pct": 0.0,
+  "evidence_items": 10,
+  "verified_with_working_link": 10,
+  "primary_or_top_tier_pct": 80.0,
+  "links_checked": 9,
+  "broken_links": [],
+  "unverified_ids": []
+ },
+ "steps": [
+  {
+   "step": "plan",
+   "seconds": 24.5,
+   "prompt_tokens": 562,
+   "completion_tokens": 2719,
+   "cost_usd": 0.0056,
+   "attempts": 1
+  },
+  {
+   "step": "research",
+   "seconds": 103.8,
+   "prompt_tokens": 38887,
+   "completion_tokens": 15918,
+   "cost_usd": 0.0416,
+   "attempts": 1
+  },
+  {
+   "step": "analyze",
+   "seconds": 34.6,
+   "prompt_tokens": 41233,
+   "completion_tokens": 21051,
+   "cost_usd": 0.0524,
+   "attempts": 1
+  },
+  {
+   "step": "strategize",
+   "seconds": 31.6,
+   "prompt_tokens": 46241,
+   "completion_tokens": 25698,
+   "cost_usd": 0.063,
+   "attempts": 1
+  },
+  {
+   "step": "document",
+   "seconds": 62.0,
+   "prompt_tokens": 58473,
+   "completion_tokens": 34224,
+   "cost_usd": 0.0831,
+   "attempts": 1
+  }
+ ]
+}
