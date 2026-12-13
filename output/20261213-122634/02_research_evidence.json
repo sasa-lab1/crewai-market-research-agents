@@ -1,0 +1,225 @@
+{
+ "evidence": [
+  {
+   "id": "E1",
+   "question": "Q1",
+   "claim": "The U.S. had about 5.58 million employer firms (firms with at least one paid employee) and ~30.43 million nonemployer establishments in 2023, for a total business population consistent with ~36.2 million small businesses used in SBA reporting.",
+   "source_title": "Census Bureau Provides Resources, Data Tools, Website for Small Businesses (Census.gov)",
+   "url": "https://www.census.gov/library/stories/2026/05/small-business-week.html",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Census Bureau article summarizes 2023 counts: 5.58M employer firms and 30,427,808 nonemployer establishments; these counts underlie SBA/OA totals (~36.2M)."
+  },
+  {
+   "id": "E2",
+   "question": "Q1",
+   "claim": "Market-research firm Mordor Intelligence reports the SMB software market was valued at about USD 77.33 billion in 2026 and forecasts growth to USD 107.86 billion by 2031 (CAGR ~6.9%); North America contributed ~39.6% of 2025 revenue in their breakdown.",
+   "source_title": "SMB Software Market Size, Analysis, Share & Competitive Landscape 2031 (Mordor Intelligence)",
+   "url": "https://www.mordorintelligence.com/industry-reports/smb-software-market",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Mordor's SMB software market figures provide a benchmark TAM for SMB-targeted software (report is vendor research; not US-only)."
+  },
+  {
+   "id": "E3",
+   "question": "Q1",
+   "claim": "A reasonable near-term SOM example for a low-cost entrant: capturing 0.5% of U.S. employer SMBs (5.58M * 0.5% ≈ 27,900 customers) at ~$10/month yields ≈ $3.35M ARR; this is an illustrative estimate based on public counts and competitor price points, not a verified market outcome.",
+   "source_title": "Calculation (inputs: Census employer-firm count; pricing reference from Otter/Fireflies)",
+   "url": "https://www.census.gov/library/stories/2026/05/small-business-week.html",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": false,
+   "notes": "This is an internal illustrative SOM estimate using Census employer counts (E1) and public competitor pricing (E8/E9) to show scale; it is not empirically validated and should be treated as a planning assumption."
+  },
+  {
+   "id": "E4",
+   "question": "Q2",
+   "claim": "Meeting volume and complexity have grown substantially (since 2020), increasing demand for meeting-assist automation—Microsoft Work Trend Index telemetry shows a large and continuing increase in meeting hours and ad-hoc meetings (e.g., 252% increase in weekly meeting time for Teams users since Feb 2020 in earlier Work Trend reporting and continued telemetry showing fragmented calendars).",
+   "source_title": "Breaking down the infinite workday — Work Trend Index (Microsoft)",
+   "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Use this to prioritize segments with high meeting cadence (sales, customer success, professional services, distributed/hybrid teams)."
+  },
+  {
+   "id": "E5",
+   "question": "Q2",
+   "claim": "Grain's product and customer testimonials emphasize use by sales, customer success, and research teams — supporting the view that customer-facing and revenue teams at SMBs are priority adopters of meeting-note tools.",
+   "source_title": "Pricing | Grain",
+   "url": "https://grain.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Grain's site and customer quotes explicitly reference sales/CS use cases; use this as category evidence for segment selection."
+  },
+  {
+   "id": "E6",
+   "question": "Q3",
+   "claim": "Competitors commonly address buyers like sales leaders, customer-success managers, recruiting leads and marketing/ops owners; Fireflies' site lists Sales, Recruiting, Marketing and Leadership as named use-case audiences.",
+   "source_title": "Fireflies.ai homepage (use cases)",
+   "url": "https://fireflies.ai/",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This supports a persona set: (a) sales/CS leaders seeking CRM sync and follow-ups, (b) ops/office managers seeking admin efficiencies, (c) individual knowledge workers wanting summaries."
+  },
+  {
+   "id": "E7",
+   "question": "Q3",
+   "claim": "Otter's Business trial and 'Workspace Admin' features (activity logs, usage analytics, admin controls) indicate organizational buyers (IT/admin/ops) and team leads are common purchase influencers and decision-makers for team-level plans.",
+   "source_title": "Otter Pricing & Start-for-Free pages (Business trial and admin features)",
+   "url": "https://otter.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Presence of workspace admin features and trial-to-paid flow suggests a buying process led by a team admin/ops buyer in SMBs."
+  },
+  {
+   "id": "E8",
+   "question": "Q4",
+   "claim": "Public competitor pricing shows common SMB price points in the low-to-mid per-user range: Otter lists Pro at $8.33/user/mo (annual) and Business at $19.99/user/mo (annual).",
+   "source_title": "Otter Pricing",
+   "url": "https://otter.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Otter's public pricing anchors the low-cost per-user benchmark used for SMB positioning."
+  },
+  {
+   "id": "E9",
+   "question": "Q4",
+   "claim": "Fireflies publicly lists Pro at $10/user/mo (billed annually) and Business at $19/user/mo (billed annually), and maintains a permanent free tier—indicating that freemium + $8–$20/user/mo paid tiers are standard in the category.",
+   "source_title": "Fireflies Pricing & Plans",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Freemium plus a low per-seat paid tier is a common pricing pattern for SMB-focused meeting assistants."
+  },
+  {
+   "id": "E10",
+   "question": "Q4",
+   "claim": "Supernormal uses a credit-based freemium-to-paid model (free tier with daily/monthly credits and Team/Business paid tiers starting around $20–$40/month), demonstrating alternative monetization patterns (credits, org-wide plans) in the market.",
+   "source_title": "Supernormal Pricing",
+   "url": "https://www.supernormal.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Credit-based and seat-based approaches both appear in competitor packaging; freemium trials are common."
+  },
+  {
+   "id": "E11",
+   "question": "Q5",
+   "claim": "Direct competitors in the AI meeting-notes / conversation-intelligence space include Otter.ai, Fireflies.ai, Fathom, Grain, Avoma and Supernormal — these players target overlapping SMB segments with emphasis on transcription, summaries, and integrations.",
+   "source_title": "Company product pages (Otter, Fireflies, Fathom, Grain, Avoma, Supernormal)",
+   "url": "https://fireflies.ai/",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Each competitor's website (sample provided) shows positioning around transcription/summaries/action-items and SMB/team targeting; separate product pages cited elsewhere in the evidence set."
+  },
+  {
+   "id": "E12",
+   "question": "Q6",
+   "claim": "Fireflies documents core capabilities needed by meeting assistants—unlimited transcription, AI summaries, action items, multi-platform recording (Zoom/GMeet/Teams), and integrations with CRM and collaboration tools—demonstrating feature parity expectations in the market.",
+   "source_title": "Fireflies Pricing & Features",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Use Fireflies' feature list as a checklist for transcription, summarization, action-item extraction, integrations, storage and admin controls."
+  },
+  {
+   "id": "E13",
+   "question": "Q6",
+   "claim": "Fathom lists integrations with Zoom, Google Meet, Microsoft Teams and tool syncs to CRMs, Slack, Asana and others, confirming that broad conferencing-platform and task/CRM integrations are expected competitive features.",
+   "source_title": "Fathom Features & Pricing",
+   "url": "https://www.fathom.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Integration breadth (meeting platforms + downstream sync to CRMs/tasks) is a competitive requirement for SMB adoption."
+  },
+  {
+   "id": "E14",
+   "question": "Q7",
+   "claim": "Fathom's published pricing shows a free plan with unlimited recordings and paid team plans starting around $15–$19/user/mo (annual discounted) and business tiers with CRM sync at higher per-user prices.",
+   "source_title": "Fathom Pricing",
+   "url": "https://www.fathom.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Fathom's public pricing illustrates common free-to-paid progression and feature gating by tier (CRM sync, team workspace, admin)."
+  },
+  {
+   "id": "E15",
+   "question": "Q8",
+   "claim": "Competitor homepages emphasize value pillars: Fathom markets 'be fully present' and 'AI summaries & action items', Fireflies positions an 'AI teammate' that 'remembers' meeting context, and Otter leads with 'AI meeting assistant' and live transcription—showing consistent messaging around presence, summaries, and productivity.",
+   "source_title": "Fathom homepage; Fireflies homepage; Otter homepage",
+   "url": "https://www.fathom.ai/",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "These landing-page messages reflect category positioning: save time, increase focus, and automate follow-ups."
+  },
+  {
+   "id": "E16",
+   "question": "Q9",
+   "claim": "App marketplaces are a major distribution channel—Zoom reports its Marketplace catalog (apps/integrations) has grown into thousands of apps and is a core discovery path for meeting-focused tools.",
+   "source_title": "4,000 apps and counting: What's new in the Zoom Marketplace (Zoom blog)",
+   "url": "https://www.zoom.com/en/blog/zoom-marketplace-4000-apps/",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Zoom Marketplace scale supports marketplace+integration GTM as an effective acquisition channel for meeting assistants targeting SMBs."
+  },
+  {
+   "id": "E17",
+   "question": "Q9",
+   "claim": "Published CAC ranges by channel for SMB productivity tools (SEO, app marketplaces, paid ads, partnerships) are not publicly available in a reliable, categorical way; customer-acquisition-cost estimates require primary channel tests or vendor-supplied benchmarks.",
+   "source_title": "Research note / absence of public CAC benchmarks",
+   "url": "https://www.zoom.com/en/blog/zoom-marketplace-4000-apps/",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": false,
+   "notes": "I could not find authoritative, public CAC ranges by channel for SMB meeting-assistant products; recommend running A/B channel experiments or industry-growth interviews to measure CAC."
+  },
+  {
+   "id": "E18",
+   "question": "Q10",
+   "claim": "U.S. state call-recording and wiretapping laws vary; Practical Law / Thomson Reuters documents explain that some states require one-party consent while others require all-party consent, creating legal constraints for recording meetings that cross state lines.",
+   "source_title": "State Telephone Call Recording Laws Chart: Overview (Thomson Reuters Practical Law)",
+   "url": "https://legal.thomsonreuters.com/en/insights/documents/state-telephone-call-recording-laws-chart-overview-Ic3a3adb217ed11e698dc8b09b4f043e0",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Recording consent requirements are a real compliance consideration for meeting-recording features and must be addressed in product UX and legal controls."
+  },
+  {
+   "id": "E19",
+   "question": "Q10",
+   "claim": "California privacy enforcement is governed by the California Privacy Protection Agency (CPPA) implementing CCPA/CPRA obligations; vendors processing personal data of California residents need to consider CPRA obligations and consumer rights.",
+   "source_title": "California Privacy Protection Agency — FAQs / Regulations",
+   "url": "https://cppa.ca.gov/faq.html",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "CPRA/CCPA compliance (data subject rights, disclosures) is applicable to SaaS vendors with California-resident users/data."
+  },
+  {
+   "id": "E20",
+   "question": "Q10",
+   "claim": "Top competitors call out enterprise security certifications and vertical BAAs: Fireflies and Fathom advertise SOC 2 Type II and HIPAA-compatible/BAA options for customers, indicating SOC2/HIPAA are expected security signals for health or regulated SMB customers.",
+   "source_title": "Fireflies features & Fathom homepage (security/compliance statements)",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "SOC 2 and HIPAA-BAA availability is commonly listed on competitor pages and should be considered for regulated vertical adoption."
+  }
+ ],
+ "unanswered_questions": []
+}

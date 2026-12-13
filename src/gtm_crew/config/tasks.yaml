@@ -27,6 +27,10 @@ research_task:
     Answer each research question in this plan for {product} in the {market}
     market. Today's date: {today}.
 
+    You work autonomously inside an automated pipeline: nobody can answer
+    questions or approve options. Never ask for confirmation or offer choices;
+    do the research now and finish with the JSON object below.
+
     RESEARCH PLAN:
     {research_plan}
 
@@ -35,6 +39,12 @@ research_task:
     statistics, top-tier publications). Use the source's real URL. Before you
     finish, run check_links on all the URLs you cite and replace or drop any
     that are broken.
+
+    Work efficiently: make several tool calls in one step where you can (for
+    example, search all competitors' pricing at once). A search result from a
+    primary source whose snippet states the fact can be cited directly; use
+    fetch_page only when the snippet does not contain the fact. Stop
+    researching once every question has evidence, and write the final JSON.
 
     If a tool returns an error twice in a row (for example a search API
     that rejects its key), stop using that tool and continue with the others.
@@ -66,8 +76,9 @@ analysis_task:
     fact, and mark inferences clearly as "(inference)". You may use fetch_page
     to re-check a cited pricing page if a detail is unclear.
   expected_output: >
-    A markdown document with the competitor table, pricing matrix, SWOT, and
-    7P analysis, followed by a "Key insights" list of 5-7 bullets and an
+    A markdown document with the competitor table and pricing matrix written
+    as markdown tables (| column | column | rows, one row per competitor), then
+    the SWOT and 7P analysis, followed by a "Key insights" list of 5-7 bullets and an
     "Evidence gaps" list.
   agent: analyst_agent
 

@@ -121,10 +121,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Answer each research question in this plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }}\nmarket. Today's date: {{ $now.toISODate() }}.\n\nRESEARCH PLAN:\n{{ $('Track Plan').first().json.text }}\n\nMethod: use serpapi_search to find sources, then fetch_page to read the\nmost relevant ones (official pricing and product pages, filings, official\nstatistics, top-tier publications). Use the source's real URL. Before you\nfinish, run check_links on all the URLs you cite and replace or drop any\nthat are broken.\n\nIf a tool returns an error twice in a row (for example a search API\nthat rejects its key), stop using that tool and continue with the others.\n\nRules: one evidence item per fact, each with a unique ID (E1, E2, ...).\nNever invent a URL. If a fact cannot be verified, set \"verified\" to false\nand explain in \"notes\". Aim for at least one verified evidence item per\nquestion. Keep each claim to one or two sentences.\n\nExpected output:\nOnly a JSON object, with no surrounding prose or code fences, in this shape: {\"evidence\": [{\"id\": \"E1\", \"question\": \"Q1\", \"claim\": \"...\", \"source_title\": \"...\", \"url\": \"https://...\", \"source_tier\": \"primary | top-tier | secondary\", \"retrieved_at\": \"YYYY-MM-DD\", \"verified\": true, \"notes\": \"...\"}], \"unanswered_questions\": [\"Q..\"]}",
+        "text": "=Answer each research question in this plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }}\nmarket. Today's date: {{ $now.toISODate() }}.\n\nYou work autonomously inside an automated pipeline: nobody can answer\nquestions or approve options. Never ask for confirmation or offer choices;\ndo the research now and finish with the JSON object below.\n\nRESEARCH PLAN:\n{{ $('Track Plan').first().json.text }}\n\nMethod: use serpapi_search to find sources, then fetch_page to read the\nmost relevant ones (official pricing and product pages, filings, official\nstatistics, top-tier publications). Use the source's real URL. Before you\nfinish, run check_links on all the URLs you cite and replace or drop any\nthat are broken.\n\nWork efficiently: make several tool calls in one step where you can (for\nexample, search all competitors' pricing at once). A search result from a\nprimary source whose snippet states the fact can be cited directly; use\nfetch_page only when the snippet does not contain the fact. Stop\nresearching once every question has evidence, and write the final JSON.\n\nIf a tool returns an error twice in a row (for example a search API\nthat rejects its key), stop using that tool and continue with the others.\n\nRules: one evidence item per fact, each with a unique ID (E1, E2, ...).\nNever invent a URL. If a fact cannot be verified, set \"verified\" to false\nand explain in \"notes\". Aim for at least one verified evidence item per\nquestion. Keep each claim to one or two sentences.\n\nExpected output:\nOnly a JSON object, with no surrounding prose or code fences, in this shape: {\"evidence\": [{\"id\": \"E1\", \"question\": \"Q1\", \"claim\": \"...\", \"source_title\": \"...\", \"url\": \"https://...\", \"source_tier\": \"primary | top-tier | secondary\", \"retrieved_at\": \"YYYY-MM-DD\", \"verified\": true, \"notes\": \"...\"}], \"unanswered_questions\": [\"Q..\"]}",
         "options": {
           "systemMessage": "=You are Research Agent - Market and Competitor Desk Researcher.\n\nYou are a meticulous desk researcher with a background in market intelligence. You favour primary sources (company sites, pricing pages, filings, official statistics) and top-tier publications over blogs and aggregators. You never state a fact without a source, you give every finding a unique evidence ID (E1, E2, ...), and when you cannot verify something you say so plainly instead of guessing.\n\nYour goal: Answer every research question in the Head Planner's plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market with evidence from credible, preferably primary or top-tier sources, and record each finding with a citation in structured JSON.",
-          "maxIterations": 20
+          "maxIterations": 60
         }
       },
       "name": "Research Agent",
@@ -213,7 +213,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Analyse the research evidence for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market.\n\nEVIDENCE (JSON):\n{{ $('Quality Report').first().json.evidence_json }}\n\nProduce: (1) a competitor comparison table (features, target segment,\npositioning, strengths, weaknesses); (2) a pricing matrix (competitor,\nplans/tiers, price points, pricing model); (3) a SWOT for {{ $('Project Brief').first().json.product }};\n(4) a 7P marketing-mix assessment. Cite evidence IDs (e.g. [E3]) for every\nfact, and mark inferences clearly as \"(inference)\". You may use fetch_page\nto re-check a cited pricing page if a detail is unclear.\n\nExpected output:\nA markdown document with the competitor table, pricing matrix, SWOT, and 7P analysis, followed by a \"Key insights\" list of 5-7 bullets and an \"Evidence gaps\" list.",
+        "text": "=Analyse the research evidence for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market.\n\nEVIDENCE (JSON):\n{{ $('Quality Report').first().json.evidence_json }}\n\nProduce: (1) a competitor comparison table (features, target segment,\npositioning, strengths, weaknesses); (2) a pricing matrix (competitor,\nplans/tiers, price points, pricing model); (3) a SWOT for {{ $('Project Brief').first().json.product }};\n(4) a 7P marketing-mix assessment. Cite evidence IDs (e.g. [E3]) for every\nfact, and mark inferences clearly as \"(inference)\". You may use fetch_page\nto re-check a cited pricing page if a detail is unclear.\n\nExpected output:\nA markdown document with the competitor table and pricing matrix written as markdown tables (| column | column | rows, one row per competitor), then the SWOT and 7P analysis, followed by a \"Key insights\" list of 5-7 bullets and an \"Evidence gaps\" list.",
         "options": {
           "systemMessage": "=You are Analyst Agent - Competitive and Market Sense-Maker.\n\nYou are a strategy analyst trained at a consulting firm. You are good at spotting patterns, gaps and white space in messy research. You structure information into clear tables and frameworks, distinguish facts from inferences, and cite the evidence ID behind every claim. Where the evidence is thin you call it out rather than filling the gap with assumptions.\n\nYour goal: Turn the Research Agent's evidence for {{ $('Project Brief').first().json.product }} into insight: competitor comparison tables, a pricing matrix, and qualitative synthesis (SWOT and 4P/7P), with every point traced back to evidence IDs.",
           "maxIterations": 10
@@ -359,53 +359,180 @@
     },
     {
       "parameters": {
-        "operation": "create",
-        "driveId": "myDrive",
-        "folderId": "default",
-        "title": "=GTM Plan - {{ $json.inputs.product }} - {{ $json.run_id }}"
+        "jsCode": "// Drive multipart upload body: metadata (convert to a Google Doc) + the markdown document.\nconst m = $json;\nconst boundary = 'gtm-doc-boundary';\nconst meta = { name: `GTM Plan - ${m.inputs.product} (n8n ${m.run_id})`, mimeType: 'application/vnd.google-apps.document' };\nconst body = `--${boundary}\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n${JSON.stringify(meta)}\\r\\n`\n  + `--${boundary}\\r\\nContent-Type: text/markdown; charset=UTF-8\\r\\n\\r\\n${m.document}\\r\\n--${boundary}--`;\nreturn [{ json: { body, boundary } }];"
       },
-      "name": "Create Google Doc",
-      "type": "n8n-nodes-base.googleDocs",
+      "name": "Build Doc Upload",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         3520,
         420
       ],
-      "id": "4cc446ae-2b7e-5281-81e2-462bd13e22da",
-      "disabled": true,
-      "notes": "Enable after adding a Google Docs OAuth2 credential.",
+      "id": "471c6920-c567-5272-b121-2ce74e387f56",
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "uploadType",
+              "value": "multipart"
+            },
+            {
+              "name": "fields",
+              "value": "id,name,webViewLink"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "=multipart/related; boundary={{ $json.boundary }}",
+        "body": "={{ $json.body }}",
+        "options": {}
+      },
+      "name": "Upload to Google Docs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3740,
+        420
+      ],
+      "id": "2a1f8739-a263-5e78-93b5-cb993955e837",
+      "notes": "Needs the Google Drive credential: open it once and click Sign in with Google.",
       "notesInFlow": true,
+      "disabled": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GoogleDriveCred1",
+          "name": "Google Drive (GTM docs)"
+        }
+      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000
     },
     {
       "parameters": {
-        "operation": "update",
-        "documentURL": "={{ $json.id }}",
-        "actionsUi": {
-          "actionFields": [
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Upload to Google Docs').first().json.id }}/export",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
             {
-              "action": "insert",
-              "text": "={{ $('Run Metrics').first().json.document }}"
+              "name": "mimeType",
+              "value": "application/pdf"
             }
           ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
         }
       },
-      "name": "Write GTM Plan to Doc",
-      "type": "n8n-nodes-base.googleDocs",
-      "typeVersion": 2,
+      "name": "Export PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        3740,
+        3960,
         420
       ],
-      "id": "514536a4-5a42-5f6d-a574-f23cb491432a",
-      "disabled": true,
-      "notes": "Enable after adding a Google Docs OAuth2 credential.",
-      "notesInFlow": true,
+      "id": "01484652-9012-577c-8aee-3e5635751ec8",
+      "disabled": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GoogleDriveCred1",
+          "name": "Google Drive (GTM docs)"
+        }
+      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Project Brief').first().json.output_dir }}/{{ $('Run Metrics').first().json.run_id }}_gtm_strategy_document.pdf",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "name": "Save PDF",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        4180,
+        420
+      ],
+      "id": "5b0e38b0-c00e-5910-972e-33af145a6913",
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Upload to Google Docs').first().json.id }}/export",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "mimeType",
+              "value": "text/plain"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "doc_text"
+            }
+          }
+        }
+      },
+      "name": "Export Doc Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4400,
+        420
+      ],
+      "id": "3321fce5-5022-5f7e-a450-053c4bf7414b",
+      "disabled": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GoogleDriveCred1",
+          "name": "Google Drive (GTM docs)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Post-write validation: required sections present, no evidence IDs lost, markdown converted.\nconst src = $('Run Metrics').first().json.document;\nconst text = $json.doc_text || '';\nconst lower = text.toLowerCase();\nconst required = ['executive summary', 'competitor', 'pricing', 'swot', 'gtm plan', 'quality check', 'references'];\nconst ids = s => new Set(s.match(/\\bE\\d+\\b/g) || []);\nconst docIds = ids(text);\nconst lost = [...ids(src)].filter(id => !docIds.has(id));\nconst missing = required.filter(r => !lower.includes(r));\nconst leftover = (text.match(/^\\s*#{1,6}\\s|\\*\\*\\S/gm) || []).length;\nconst doc = $('Upload to Google Docs').first().json;\nreturn [{ json: {\n  url: doc.webViewLink, doc_id: doc.id, title: doc.name,\n  pdf_path: `${$('Project Brief').first().json.output_dir}/${$('Run Metrics').first().json.run_id}_gtm_strategy_document.pdf`,\n  validation: { ok: !missing.length && !lost.length && leftover === 0, missing_sections: missing,\n                evidence_ids_lost: lost, unconverted_markdown_marks: leftover, doc_chars: text.length },\n} }];"
+      },
+      "name": "Validate Google Doc",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4620,
+        420
+      ],
+      "id": "535e3d23-a9d6-59c3-bd0a-a2c19c07f7ea",
+      "disabled": false
     },
     {
       "parameters": {
@@ -725,7 +852,7 @@
             "index": 0
           },
           {
-            "node": "Create Google Doc",
+            "node": "Build Doc Upload",
             "type": "main",
             "index": 0
           }
@@ -743,11 +870,55 @@
         ]
       ]
     },
-    "Create Google Doc": {
+    "Build Doc Upload": {
       "main": [
         [
           {
-            "node": "Write GTM Plan to Doc",
+            "node": "Upload to Google Docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Google Docs": {
+      "main": [
+        [
+          {
+            "node": "Export PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export PDF": {
+      "main": [
+        [
+          {
+            "node": "Save PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save PDF": {
+      "main": [
+        [
+          {
+            "node": "Export Doc Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Doc Text": {
+      "main": [
+        [
+          {
+            "node": "Validate Google Doc",
             "type": "main",
             "index": 0
           }

@@ -38,10 +38,10 @@ CHAIN = ["Start", "Project Brief", "Head Planner - Plan", "Track Plan", "Researc
 
 # ---- fixture data for every node's output ----------------------------------------
 
-PLAN = (FIX / "research_plan.md").read_text(encoding="utf-8")
-RESEARCH_RAW = (FIX / "research_output.txt").read_text(encoding="utf-8")
-ANALYSIS = (FIX / "analysis.md").read_text(encoding="utf-8")
-GTM_PLAN = (FIX / "gtm_plan.md").read_text(encoding="utf-8")
+PLAN = (FIX / "research_plan.md").read_text(encoding="utf-8-sig")
+RESEARCH_RAW = (FIX / "research_output.txt").read_text(encoding="utf-8-sig")
+ANALYSIS = (FIX / "analysis.md").read_text(encoding="utf-8-sig")
+GTM_PLAN = (FIX / "gtm_plan.md").read_text(encoding="utf-8-sig")
 DOCUMENT = "# GTM Strategy\n\n" + ANALYSIS + "\n\n" + GTM_PLAN + "\n\n## References\nE1 https://otter.ai/pricing\n"
 EVIDENCE = json.loads(RESEARCH_RAW.replace("```json", "").replace("```", ""))
 URLS = list(dict.fromkeys(e["url"] for e in EVIDENCE["evidence"] if e["url"]))

@@ -1,4 +1,4 @@
-﻿"""CrewAI Flow: brief -> plan -> research -> quality check -> analysis -> strategy -> document.
+"""CrewAI Flow: brief -> plan -> research -> quality check -> analysis -> strategy -> document -> Google Doc + PDF.
 
 Each step hands its output to the next through the flow state. Interim outputs,
 a run log and metrics (latency, tokens, cost per step) are saved to output/<run_id>/.
@@ -19,6 +19,7 @@ from crewai.flow.flow import Flow, listen, start
 from pydantic import BaseModel, Field
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
+from gtm_crew import gdocs
 from gtm_crew.crew import MCP_URL, GtmCrew
 from gtm_crew.research_core import check_links
 
@@ -65,6 +66,7 @@ class GtmState(BaseModel):
     analysis: str = ""
     gtm_plan: str = ""
     document: str = ""
+    google_doc: dict = Field(default_factory=dict)
     # observability
     metrics: list[StepMetric] = Field(default_factory=list)
     started_at: float = 0.0
@@ -198,14 +200,21 @@ class GtmFlow(Flow[GtmState]):
 
     @listen(plan)
     def research(self):
-        raw = self._run_step("research", "research_agent", "research_task")
-        try:
-            evidence = _parse_json(raw)
-        except (json.JSONDecodeError, ValueError):
-            log.error("research output was not valid JSON; passing it on as text")
-            evidence = {"evidence": [], "unparsed_output": raw}
-        self.state.evidence_json = json.dumps(evidence, ensure_ascii=False, indent=1)
-        self._save("02_research_evidence.json", self.state.evidence_json)
+        # One retry if the agent doesn't return usable evidence (e.g. it stops to ask a
+        # question); then stop the run rather than build a strategy on no evidence.
+        for attempt in (1, 2):
+            raw = self._run_step("research", "research_agent", "research_task")
+            try:
+                evidence = _parse_json(raw)
+            except (json.JSONDecodeError, ValueError):
+                evidence = {"evidence": [], "unparsed_output": raw}
+            self.state.evidence_json = json.dumps(evidence, ensure_ascii=False, indent=1)
+            self._save("02_research_evidence.json", self.state.evidence_json)
+            if evidence.get("evidence"):
+                return
+            log.error("research attempt %d returned no evidence items (output starts: %r)", attempt, raw[:200])
+        raise RuntimeError("Research Agent returned no usable evidence twice; see "
+                           f"{self.state.run_dir}/02_research_evidence.json")
 
     @listen(research)
     def quality_check(self):
@@ -232,6 +241,21 @@ class GtmFlow(Flow[GtmState]):
         self._save("05_gtm_strategy_document.md", self.state.document)
 
     @listen(document)
+    def export(self):
+        """Google Doc + PDF copy + post-write validation. Optional: skipped until you sign in to Google."""
+        if not gdocs.is_configured():
+            log.info("google docs export skipped (not signed in: python -m gtm_crew.gdocs --auth)")
+            self.state.google_doc = {"skipped": True}
+            return
+        t0 = time.perf_counter()
+        try:
+            self.state.google_doc = gdocs.export_run(self.state.run_dir)
+        except Exception as e:  # the markdown document is already saved; don't fail the run
+            log.error("google docs export failed: %s", e)
+            self.state.google_doc = {"error": str(e)[:500]}
+        self.state.google_doc["seconds"] = round(time.perf_counter() - t0, 1)
+
+    @listen(export)
     def finalize(self):
         s = self.state
         summary = {
@@ -242,6 +266,7 @@ class GtmFlow(Flow[GtmState]):
             "total_cost_usd": round(self._total_cost(), 4),
             "budget_cap_usd": MAX_COST_USD,
             "quality": s.quality,
+            "google_doc": s.google_doc,
             "steps": [m.model_dump() for m in s.metrics],
         }
         self._save("metrics.json", json.dumps(summary, indent=1))

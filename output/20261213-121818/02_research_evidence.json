@@ -1,0 +1,184 @@
+{
+ "evidence": [
+  {
+   "id": "E1",
+   "question": "Q1",
+   "claim": "Persistence Market Research reports the global business transcription market value as US$3.4 billion in 2026 and projects US$8.6 billion by 2033 (CAGR 14.2% for 2026–2033).",
+   "source_title": "Business Transcription Market Size & Future Growth, 2033 – Persistence Market Research",
+   "url": "https://www.persistencemarketresearch.com/market-research/business-transcription-market.asp",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Market analyst assigned. Page fetched successfully on 2026-12-13 and contains the 2026 and 2033 market values and CAGR. Use this as the primary market-size datapoint for transcription-focused TAM modelling; validate with paid copies of the full report if using in financials."
+  },
+  {
+   "id": "E2",
+   "question": "Q1",
+   "claim": "Laxis' 'The State of Meeting Note-Taking 2026' reports market-related estimates including a projection of $3.48B for AI note-taking by 2035 and cites high adoption/ROI metrics (e.g., 75% professionals using an AI note-taker in meetings).",
+   "source_title": "The State of Meeting Note-Taking 2026: AI Adoption, ROI & Market Benchmarks — Laxis (company research blog)",
+   "url": "https://www.laxis.com/blog/state-of-meeting-note-taking-2026/",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Market analyst assigned. Company research blog; useful for benchmarks (adoption, time-saved) but treat as vendor/industry-source; corroborate with independent market reports before using in investor materials."
+  },
+  {
+   "id": "E3",
+   "question": "Q2",
+   "claim": "Statista maintains a collaboration software market forecast page for the United States (Collaboration Software - United States | Market Forecast); detailed numeric forecasts are available behind Statista's paywall/subscription.",
+   "source_title": "Collaboration Software - United States | Market Forecast — Statista",
+   "url": "https://www.statista.com/outlook/tmo/software/productivity-software/collaboration-software/united-states/",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Market analyst assigned. The page was accessed 2026-12-13; Statista is a top-tier secondary data provider—full tables require a subscription. Use for top-down TAM framing if licensed data is procured."
+  },
+  {
+   "id": "E4",
+   "question": "Q4",
+   "claim": "Otter.ai's public pricing page lists tiers (Basic/Free; Pro; Business; Enterprise). The Pro tier is shown at $16.99 per user/month (monthly) and an annual per-user rate displayed as $8.49 per user/month (annual — page indicates 'save 50%').",
+   "source_title": "Pricing | Otter.ai",
+   "url": "https://otter.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Pricing page fetched successfully; capture screenshots when finalizing competitive matrix because site shows both monthly and annual prices and occasional promotional variants."
+  },
+  {
+   "id": "E5",
+   "question": "Q4",
+   "claim": "Fireflies.ai's pricing page lists Free, Pro, Business, and Enterprise tiers; the site displays discounted annual-billed seat prices (example: Pro listing shows $18 monthly and $10 per seat/month when billed annually; Business shows $29 monthly and $19 billed annually).",
+   "source_title": "Pricing & Plans | Fireflies.ai",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Pricing and feature tiers including 'HIPAA-ready (Enterprise, with BAA)' were visible on the public pricing page; reconcile exact billed-annual vs monthly captions when building the pricing comparison table."
+  },
+  {
+   "id": "E6",
+   "question": "Q4",
+   "claim": "Avoma's pricing page shows a recorder-seat pricing model with three base plans (Startup $19 per recorder seat/month billed annually; Organization $29 per recorder seat/month billed annually; Enterprise $39 per recorder seat/month billed annually), while 'viewers' are free and add-ons are priced separately.",
+   "source_title": "Avoma Pricing — Flexible & Affordable Plans",
+   "url": "https://www.avoma.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Avoma uses 'recorder seats' vs free viewers; this license model is important to capture in the competitor matrix (counts paid vs free seats). Confirm annual vs monthly billing cycles for modeling seat economics."
+  },
+  {
+   "id": "E7",
+   "question": "Q4",
+   "claim": "Grain's pricing page shows a Free tier and paid tiers; the site lists a Pro/Team price at $19 per seat/month (billed annually) and emphasizes no AI training on customer meeting data (statement: 'Grain never trains AI with your meeting data on any plan').",
+   "source_title": "Pricing | Grain",
+   "url": "https://grain.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Grain's privacy positioning (no training on meeting data) should be flagged as a competitive differentiator in SMB sales outreach and compliance materials."
+  },
+  {
+   "id": "E8",
+   "question": "Q4",
+   "claim": "MeetGeek's public pricing page lists a Basic (Free) plan with 3 hours of transcription/month and paid Pro and Business tiers (example: Pro listed at $15.99/month; Business at $27/month on the site during the retrieval).",
+   "source_title": "Plans & Pricing | MeetGeek Meeting Assistant",
+   "url": "https://meetgeek.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Capture seat/usage caps and overage pricing (e.g., $0.50 per extra hour shown) when creating the competitor pricing matrix. Verify currencies and promotional discounts during final reconciliation."
+  },
+  {
+   "id": "E9",
+   "question": "Q5",
+   "claim": "Otter.ai has an app entry in the Zoom Marketplace (Otter Zoom App page: marketplace.zoom.us/apps/MmQJIMXUTYiCdPX5anvKVw).",
+   "source_title": "Zoom App Marketplace — Otter.ai app page",
+   "url": "https://marketplace.zoom.us/apps/MmQJIMXUTYiCdPX5anvKVw",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. Zoom Marketplace URLs were reachable (check-links OK). For the integration matrix, capture exact permissions, OAuth flows, and supported meeting product versions from each app's marketplace listing and developer docs."
+  },
+  {
+   "id": "E10",
+   "question": "Q7",
+   "claim": "OpenView's 2023 SaaS Benchmarks report (PDF) is publicly mirrored at library.avpcap.com and is a commonly-cited source for SaaS unit-economics benchmarks used in CAC / LTV planning.",
+   "source_title": "OpenView 2023 SaaS Benchmarks report (PDF mirror)",
+   "url": "https://library.avpcap.com/wp-content/uploads/2023/11/OpenView-2023-SaaS-Benchmarks-report.pdf",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Market analyst assigned. The PDF was fetched successfully on 2026-12-13. Use the OpenView benchmarks for CAC payback and conversion rate assumptions in SAM/TAM bottoms-up modeling; cite specific charts from the PDF in the TAM spreadsheet."
+  },
+  {
+   "id": "E11",
+   "question": "Q8",
+   "claim": "Authoritative legal chart resources (e.g., Thomson Reuters) and legal practice PDFs list certain U.S. states as requiring all‑party (so-called 'two-party' or 'all-party') consent to record communications; this is a material jurisdictional constraint for meeting-recording features.",
+   "source_title": "State telephone call recording laws chart — Thomson Reuters (insights / state chart)",
+   "url": "https://legal.thomsonreuters.com/en/insights/documents/state-telephone-call-recording-laws-chart-overview-Ic3a3adb217ed11e698dc8b09b4f043e0",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Legal counsel assigned. Thomson Reuters chart reachable and should be used as the starting point for a state-by-state compliance checklist; a final product/legal policy must map each app feature to state statutory text and counsel review."
+  },
+  {
+   "id": "E12",
+   "question": "Q8",
+   "claim": "A commonly-cited list of U.S. 'all-party' consent states (commonly referenced in industry guides) includes California, Florida, Illinois, Maryland, Massachusetts, Montana, Nevada, New Hampshire, Pennsylvania, and Washington.",
+   "source_title": "Recording Conversations Chart (practical summary) — Matthiesen, Wickert & Lehrer S.C. (PDF)",
+   "url": "https://www.mwl-law.com/wp-content/uploads/2018/02/RECORDING-CONVERSATIONS-CHART.pdf",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Legal counsel assigned. The MWL-law PDF (firm chart) was retrieved successfully and is a useful practice-level summary. This list is widely cited, but must be validated against current state statutes and case law by counsel before implementing cross-state recording features."
+  },
+  {
+   "id": "E13",
+   "question": "Q8",
+   "claim": "HHS guidance indicates that HIPAA applies to recordings that contain protected health information (PHI) and that covered entities using telehealth/audio services must comply with HIPAA requirements (but this specific HHS guidance page could not be fetched due to an access/403 block in this session).",
+   "source_title": "Guidance on How the HIPAA Rules Permit Covered Health Care Providers and Health Plans to Use Remote Communications Technologies — HHS (page fetch blocked in this session)",
+   "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/hipaa-audio-telehealth/index.html",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": false,
+   "notes": "Legal counsel assigned. Attempted fetch returned HTTP 403 (access blocked) during this session; the claim (HIPAA applies to PHI-containing recordings) is a standard interpretation but you must obtain the HHS guidance (or HHS PDF) directly and obtain counsel confirmation for product GDPR/HIPAA compliance. Marked unverified because the HHS page could not be retrieved here."
+  },
+  {
+   "id": "E14",
+   "question": "Q6",
+   "claim": "Owll.ai's 2026 review of Otter.ai reports test-based findings (summary: free plan minute caps, G2 rating reference) and reports that Otter achieves roughly 88–92% word accuracy in ideal/clean-U.S.-accent audio conditions in their tests.",
+   "source_title": "Otter.ai Review 2026: Is It Still Worth It? — Owll.ai",
+   "url": "https://owll.ai/blog/otter-ai-review",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Competitor researcher assigned. This is a third-party product review that includes head-to-head test claims (useful for expected accuracy ranges). For technical SLAs, request vendor-run accuracy benchmarks or run controlled in-house tests with representative SMB audio (multi-speaker, accents, noise) as part of a product pilot."
+  }
+ ],
+ "unanswered_questions": [
+  {
+   "id": "UQ1",
+   "question_text": "Precise mapping of Q1–Q10 from the Head Planner's original plan (the explicit text of Q1–Q10 was not present in the current task brief).",
+   "reason_unanswered": "The current conversation and Research Plan summary referenced 'Q1–Q10' but did not include their explicit wording. I proceeded by mapping evidence to the primary topical questions implied in the plan (market size, collaboration market, competitor pricing, integrations, transcription accuracy, SaaS benchmarks, state recording laws, HIPAA compliance).",
+   "next_steps": "Please provide the original Head Planner Q1–Q10 phrasing if any of the evidence needs to be remapped to specific question IDs; otherwise accept the topical mapping used here."
+  },
+  {
+   "id": "UQ2",
+   "question_text": "State-by-state statutory verification for recording/consent laws and final legal determination for product workflows (which states’ statutes specifically prohibit recording without all-party consent and how in-person vs telephone definitions apply).",
+   "reason_unanswered": "While practice charts (Thomson Reuters, MWL-law) were retrieved, a comprehensive, up-to-date, state-by-state statutory confirmation and associated case law review is required for legal certainty. Some authoritative pages (e.g., Justia and HHS guidance) could not be fetched in full from this session or returned access blocks.",
+   "next_steps": "Task legal counsel to (1) pull the current statutory text and relevant case law for each state flagged as 'all-party' and (2) produce a short checklist mapping product flows (recording by invited bot, user-initiated recording, guest join flows) to consent requirements."
+  },
+  {
+   "id": "UQ3",
+   "question_text": "Definitive HHS/HIPAA guidance retrieval and interpretation for audio recordings that may contain PHI (including any required BAAs, encryption standards, or storage-location obligations).",
+   "reason_unanswered": "Attempted fetch of the HHS 'audio telehealth' guidance returned HTTP 403 during this session; Yale guidance also returned access issues. Legal precision required before product claims of 'HIPAA-ready'.",
+   "next_steps": "Obtain the HHS guidance PDF or official HHS web text directly (or via agency liaison), then engage legal counsel to write specific product requirements (BAA, encryption, retention policy) for HIPAA-covered customers."
+  },
+  {
+   "id": "UQ4",
+   "question_text": "Price reconciliation for small differences and promotional/annual discounts across competitors (monthly vs annual displayed prices vary on pages and some pages show promotional banners).",
+   "reason_unanswered": "Public pricing pages were fetched and captured, but many SaaS vendors vary pricing by region, promotional periods, and display logic; this requires live capture or vendor confirmation for final competitive pricing matrix.",
+   "next_steps": "Run a short validation checklist: capture screenshots of pricing pages (monthly vs annual toggle) for each competitor at time-of-analysis, and optionally contact vendor sales for written quotes for a standard SMB seat configuration to ensure apples-to-apples comparisons."
+  }
+ ]
+}

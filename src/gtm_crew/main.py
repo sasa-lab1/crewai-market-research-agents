@@ -43,6 +43,11 @@ def run() -> None:
           f"cost ${summary['total_cost_usd']} (cap ${summary['budget_cap_usd']})")
     print(f"Coverage {q['coverage_pct']}% | primary/top-tier {q['primary_or_top_tier_pct']}% | "
           f"broken links {len(q['broken_links'])}")
+    g = summary["google_doc"]
+    if g.get("url"):
+        print(f"Google Doc: {g['url']}\nPDF: {g['pdf_path']} | validation {'OK' if g['validation']['ok'] else g['validation']}")
+    else:
+        print("Google Doc: " + (g.get("error") or "skipped (sign in once: python -m gtm_crew.gdocs --auth)"))
 
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ def checks(run: Path) -> list[tuple[str, bool, str]]:
     evidence = json.loads(read("02_research_evidence.json") or "{}")
     items = evidence.get("evidence", [])
     q = metrics.get("quality", {})
+    gdoc = metrics.get("google_doc", {})
     questions = set(re.findall(r"\bQ(\d+)\b", plan))
     lower = lambda s: s.lower()  # noqa: E731
 
@@ -44,8 +45,13 @@ def checks(run: Path) -> list[tuple[str, bool, str]]:
         ("document: all sections",
          all(s in lower(doc) for s in ("executive summary", "swot", "pricing", "quality check", "references")), ""),
         ("metrics: 5 steps timed and costed",
-         [s["step"] for s in metrics.get("steps", [])] == ["plan", "research", "analyze", "strategize", "document"]
+         list(dict.fromkeys(s["step"] for s in metrics.get("steps", [])))  # a retried step appears twice
+         == ["plan", "research", "analyze", "strategize", "document"]
          and all(s["seconds"] > 0 and s["prompt_tokens"] > 0 for s in metrics.get("steps", [])), ""),
+        ("export: Google Doc created, PDF saved, post-write validation OK",
+         bool(gdoc.get("url")) and (run / "05_gtm_strategy_document.pdf").exists()
+         and gdoc.get("validation", {}).get("ok") is True,
+         gdoc.get("url") or gdoc.get("error") or ("skipped: not signed in" if gdoc.get("skipped") else "no export")),
         ("KPI latency < 15 min", metrics.get("latency_min", 99) < 15, f"{metrics.get('latency_min')} min"),
         ("KPI cost within budget cap", metrics.get("total_cost_usd", 99) <= metrics.get("budget_cap_usd", 0),
          f"${metrics.get('total_cost_usd')} of ${metrics.get('budget_cap_usd')}"),

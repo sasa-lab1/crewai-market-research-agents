@@ -18,4 +18,8 @@ def foundry_llm() -> LLM:
         # from the deployment name, which doesn't say gpt-5, so drop it explicitly.
         drop_params=True,
         additional_drop_params=["stop"],
+        # CrewAI also guesses the context window from the deployment name; for an unknown
+        # name it assumes ~7k tokens and keeps summarising (and losing) the task context
+        # during long tool loops. gpt-5-mini accepts 272k input tokens.
+        context_window_size=int(os.getenv("LLM_CONTEXT_WINDOW", "272000")),
     )

@@ -1,0 +1,83 @@
+{
+ "run_dir": "output\\20261213-122634",
+ "inputs": {
+  "product": "An AI-powered meeting notes and action-item assistant for small businesses",
+  "market": "United States SMB productivity software",
+  "brief": "We are launching a low-cost AI meeting assistant that records, transcribes and summarises meetings and pushes action items to common task tools. We need to understand the competitive landscape and pricing, and draft a GTM plan for launch."
+ },
+ "latency_min": 5.87,
+ "total_tokens": 366889,
+ "total_cost_usd": 0.1613,
+ "budget_cap_usd": 1.0,
+ "quality": {
+  "questions": 10,
+  "questions_answered_with_sources": 10,
+  "coverage_pct": 100.0,
+  "evidence_items": 20,
+  "verified_with_working_link": 18,
+  "primary_or_top_tier_pct": 94.4,
+  "links_checked": 13,
+  "broken_links": [],
+  "unverified_ids": [
+   "E3",
+   "E17"
+  ]
+ },
+ "google_doc": {
+  "doc_id": "1LyWjoH-pB3Q0V89UWZwyAQT0CGGBp1SUBt2pbRVEkfI",
+  "title": "GTM Strategy \u2014 AI Meeting Notes & Action\u2011Item Assistant (US SMB Productivity Market) (20261213-122634)",
+  "url": "https://docs.google.com/document/d/1LyWjoH-pB3Q0V89UWZwyAQT0CGGBp1SUBt2pbRVEkfI/edit?usp=drivesdk",
+  "pdf_path": "output\\20261213-122634\\05_gtm_strategy_document.pdf",
+  "validation": {
+   "ok": true,
+   "missing_sections": [],
+   "evidence_ids_in_source": 20,
+   "evidence_ids_lost": [],
+   "unconverted_markdown_marks": 0,
+   "doc_chars": 30435
+  },
+  "seconds": 5.4
+ },
+ "steps": [
+  {
+   "step": "plan",
+   "seconds": 23.3,
+   "prompt_tokens": 562,
+   "completion_tokens": 2720,
+   "cost_usd": 0.0056,
+   "attempts": 1
+  },
+  {
+   "step": "research",
+   "seconds": 174.1,
+   "prompt_tokens": 296177,
+   "completion_tokens": 16603,
+   "cost_usd": 0.1073,
+   "attempts": 1
+  },
+  {
+   "step": "analyze",
+   "seconds": 49.1,
+   "prompt_tokens": 8821,
+   "completion_tokens": 6519,
+   "cost_usd": 0.0152,
+   "attempts": 1
+  },
+  {
+   "step": "strategize",
+   "seconds": 40.2,
+   "prompt_tokens": 5711,
+   "completion_tokens": 5932,
+   "cost_usd": 0.0133,
+   "attempts": 1
+  },
+  {
+   "step": "document",
+   "seconds": 56.8,
+   "prompt_tokens": 15891,
+   "completion_tokens": 7953,
+   "cost_usd": 0.0199,
+   "attempts": 1
+  }
+ ]
+}

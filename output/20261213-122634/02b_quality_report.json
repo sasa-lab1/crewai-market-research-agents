@@ -1,0 +1,14 @@
+{
+ "questions": 10,
+ "questions_answered_with_sources": 10,
+ "coverage_pct": 100.0,
+ "evidence_items": 20,
+ "verified_with_working_link": 18,
+ "primary_or_top_tier_pct": 94.4,
+ "links_checked": 13,
+ "broken_links": [],
+ "unverified_ids": [
+  "E3",
+  "E17"
+ ]
+}

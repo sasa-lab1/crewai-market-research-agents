@@ -3,3 +3,5 @@ azure-ai-projects==2.4.0
 azure-identity==1.27.1
 openai==2.54.0
 python-dotenv==1.2.4
+google-auth==2.63.5
+google-auth-oauthlib==1.5.0

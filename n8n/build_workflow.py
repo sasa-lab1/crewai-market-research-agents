@@ -10,14 +10,14 @@ identical agent definitions and can be compared fairly.
 Pipeline:
   Start -> Project Brief -> Head Planner (plan) -> Research Agent -> Parse Evidence
   -> MCP check_links -> Quality Report -> Analyst Agent -> Strategy Agent
-  -> Head Planner (document) -> Run Metrics -> Save Markdown / Google Docs
+  -> Head Planner (document) -> Run Metrics -> Save Markdown
+                                            -> Google Doc (Drive import of the markdown) -> PDF -> validation
 """
 
 import argparse
 import json
 import os
 import re
-import uuid
 import uuid
 from pathlib import Path
 from urllib.parse import urlparse
@@ -30,8 +30,16 @@ CONFIG = ROOT / "src" / "gtm_crew" / "config"
 load_dotenv(ROOT / ".env")
 
 WORKFLOW_ID = "GtmResearchFlow1"
+GOOGLE_CHAIN = ["Run Metrics", "Build Doc Upload", "Upload to Google Docs", "Export PDF", "Save PDF",
+                "Export Doc Text", "Validate Google Doc"]
 FOUNDRY_CRED = {"id": "FoundryCred00001", "name": "Microsoft Foundry (GTM)"}
 SERPAPI_CRED = {"id": "SerpApiCred00001", "name": "SerpAPI key (query param)"}
+GOOGLE_CRED = {"id": "GoogleDriveCred1", "name": "Google Drive (GTM docs)"}
+# Same OAuth client as the CrewAI export (src/gtm_crew/gdocs.py). The Google nodes are
+# disabled until this file exists; add http://localhost:5678/rest/oauth2-credential/callback
+# to the client's authorized redirect URIs (Web application client).
+GOOGLE_CLIENT_FILE = ROOT / os.getenv("GOOGLE_OAUTH_CLIENT_FILE", "credentials/google_oauth_client.json")
+GOOGLE_ON = GOOGLE_CLIENT_FILE.exists()
 MCP_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8000/mcp")
 OUTPUT_DIR = (ROOT / "output" / "n8n").as_posix()
 
@@ -160,7 +168,7 @@ def build() -> dict:
     track("Track Plan", (660, y0), "plan", [], ["$('Project Brief').first().json.brief"])
 
     # Research Agent
-    agent("Research Agent", (880, y0), "research_agent", "research_task", max_iter=20)
+    agent("Research Agent", (880, y0), "research_agent", "research_task", max_iter=60)
     track("Track Research", (1100, y0), "research", ["Track Plan"], ["$('Track Plan').first().json.text"])
 
     node("Parse Evidence", "n8n-nodes-base.code", 2, (1320, y0), {"jsCode": """// Parse the Research Agent's JSON (tolerates code fences) and collect URLs and question IDs.
@@ -261,17 +269,67 @@ return [{ json: {
         "fileName": "={{ $('Project Brief').first().json.output_dir }}/{{ $('Run Metrics').first().json.run_id }}_gtm_strategy_document.md",
         "options": {},
     })
-    node("Create Google Doc", "n8n-nodes-base.googleDocs", 2, (3520, y0 + 120), {
-        "operation": "create",
-        "driveId": "myDrive",
-        "folderId": "default",
-        "title": "=GTM Plan - {{ $json.inputs.product }} - {{ $json.run_id }}",
-    }, disabled=True, notes="Enable after adding a Google Docs OAuth2 credential.", notesInFlow=True, **RETRY)
-    node("Write GTM Plan to Doc", "n8n-nodes-base.googleDocs", 2, (3740, y0 + 120), {
-        "operation": "update",
-        "documentURL": "={{ $json.id }}",
-        "actionsUi": {"actionFields": [{"action": "insert", "text": "={{ $('Run Metrics').first().json.document }}"}]},
-    }, disabled=True, notes="Enable after adding a Google Docs OAuth2 credential.", notesInFlow=True, **RETRY)
+    # Google Doc: upload the markdown to Drive and convert it to a Doc (headings, lists and
+    # tables become Docs formatting), export a PDF copy, then validate what was written.
+    google = dict(disabled=not GOOGLE_ON, credentials={"googleDriveOAuth2Api": GOOGLE_CRED})
+    drive_auth = {"authentication": "predefinedCredentialType", "nodeCredentialType": "googleDriveOAuth2Api"}
+    export_url = "=https://www.googleapis.com/drive/v3/files/{{ $('Upload to Google Docs').first().json.id }}/export"
+    node("Build Doc Upload", "n8n-nodes-base.code", 2, (3520, y0 + 120), {"jsCode": r"""// Drive multipart upload body: metadata (convert to a Google Doc) + the markdown document.
+const m = $json;
+const boundary = 'gtm-doc-boundary';
+const meta = { name: `GTM Plan - ${m.inputs.product} (n8n ${m.run_id})`, mimeType: 'application/vnd.google-apps.document' };
+const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`
+  + `--${boundary}\r\nContent-Type: text/markdown; charset=UTF-8\r\n\r\n${m.document}\r\n--${boundary}--`;
+return [{ json: { body, boundary } }];"""}, disabled=not GOOGLE_ON)
+    node("Upload to Google Docs", "n8n-nodes-base.httpRequest", 4.2, (3740, y0 + 120), {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/drive/v3/files",
+        **drive_auth,
+        "sendQuery": True,
+        "queryParameters": {"parameters": [{"name": "uploadType", "value": "multipart"},
+                                           {"name": "fields", "value": "id,name,webViewLink"}]},
+        "sendBody": True,
+        "contentType": "raw",
+        "rawContentType": "=multipart/related; boundary={{ $json.boundary }}",
+        "body": "={{ $json.body }}",
+        "options": {},
+    }, notes="Needs the Google Drive credential: open it once and click Sign in with Google.",
+         notesInFlow=True, **google, **RETRY)
+    node("Export PDF", "n8n-nodes-base.httpRequest", 4.2, (3960, y0 + 120), {
+        "method": "GET", "url": export_url, **drive_auth,
+        "sendQuery": True,
+        "queryParameters": {"parameters": [{"name": "mimeType", "value": "application/pdf"}]},
+        "options": {"response": {"response": {"responseFormat": "file", "outputPropertyName": "data"}}},
+    }, **google, **RETRY)
+    node("Save PDF", "n8n-nodes-base.readWriteFile", 1.1, (4180, y0 + 120), {
+        "operation": "write",
+        "fileName": "={{ $('Project Brief').first().json.output_dir }}/{{ $('Run Metrics').first().json.run_id }}_gtm_strategy_document.pdf",
+        "dataPropertyName": "data",
+        "options": {},
+    }, disabled=not GOOGLE_ON)
+    node("Export Doc Text", "n8n-nodes-base.httpRequest", 4.2, (4400, y0 + 120), {
+        "method": "GET", "url": export_url, **drive_auth,
+        "sendQuery": True,
+        "queryParameters": {"parameters": [{"name": "mimeType", "value": "text/plain"}]},
+        "options": {"response": {"response": {"responseFormat": "text", "outputPropertyName": "doc_text"}}},
+    }, **google, **RETRY)
+    node("Validate Google Doc", "n8n-nodes-base.code", 2, (4620, y0 + 120), {"jsCode": r"""// Post-write validation: required sections present, no evidence IDs lost, markdown converted.
+const src = $('Run Metrics').first().json.document;
+const text = $json.doc_text || '';
+const lower = text.toLowerCase();
+const required = ['executive summary', 'competitor', 'pricing', 'swot', 'gtm plan', 'quality check', 'references'];
+const ids = s => new Set(s.match(/\bE\d+\b/g) || []);
+const docIds = ids(text);
+const lost = [...ids(src)].filter(id => !docIds.has(id));
+const missing = required.filter(r => !lower.includes(r));
+const leftover = (text.match(/^\s*#{1,6}\s|\*\*\S/gm) || []).length;
+const doc = $('Upload to Google Docs').first().json;
+return [{ json: {
+  url: doc.webViewLink, doc_id: doc.id, title: doc.name,
+  pdf_path: `${$('Project Brief').first().json.output_dir}/${$('Run Metrics').first().json.run_id}_gtm_strategy_document.pdf`,
+  validation: { ok: !missing.length && !lost.length && leftover === 0, missing_sections: missing,
+                evidence_ids_lost: lost, unconverted_markdown_marks: leftover, doc_chars: text.length },
+} }];"""}, disabled=not GOOGLE_ON)
 
     # Sub-nodes: model and tools
     deployment = os.getenv("AZURE_DEPLOYMENT_NAME", "<your-deployment-name>")
@@ -314,8 +372,8 @@ return [{ json: {
         link(a, b)
     link("Run Metrics", "Document to File")
     link("Document to File", "Save Markdown")
-    link("Run Metrics", "Create Google Doc")
-    link("Create Google Doc", "Write GTM Plan to Doc")
+    for a, b in zip(GOOGLE_CHAIN, GOOGLE_CHAIN[1:]):
+        link(a, b)
 
     # Model and tools -> agents
     for a in ["Head Planner - Plan", "Research Agent", "Analyst Agent", "Strategy Agent", "Head Planner - Document"]:
@@ -356,7 +414,18 @@ def credentials() -> list[dict]:
             "name": "api_key",
             "value": os.getenv("SERPAPI_API_KEY", "missing-serpapi-key"),
         }},
+        *google_credentials(),
     ]
+
+
+def google_credentials() -> list[dict]:
+    """The Google Drive OAuth2 credential (client ID and secret only: sign in once in the n8n editor)."""
+    if not GOOGLE_ON:
+        return []
+    client = json.loads(GOOGLE_CLIENT_FILE.read_text(encoding="utf-8"))
+    client = client.get("web") or client.get("installed")
+    return [{**GOOGLE_CRED, "type": "googleDriveOAuth2Api",
+             "data": {"clientId": client["client_id"], "clientSecret": client["client_secret"]}}]
 
 
 if __name__ == "__main__":
@@ -367,6 +436,8 @@ if __name__ == "__main__":
 
     Path(args.out).write_text(json.dumps(build(), indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"workflow -> {args.out} ({len(nodes)} nodes)")
+    if not GOOGLE_ON:
+        print(f"note: Google Doc/PDF nodes are disabled ({GOOGLE_CLIENT_FILE} not found)")
     if args.credentials_out:
         Path(args.credentials_out).write_text(json.dumps(credentials(), indent=2), encoding="utf-8")
         print(f"credentials -> {args.credentials_out}")

@@ -1,37 +1,100 @@
 [
  {
+  "test": "Project Brief sets all run inputs",
+  "node": "Project Brief",
+  "status": "PASS",
+  "seconds": 10.2,
+  "detail": ""
+ },
+ {
+  "test": "Track Plan records latency and cost",
+  "node": "Track Plan",
+  "status": "PASS",
+  "seconds": 12.2,
+  "detail": ""
+ },
+ {
+  "test": "Track Plan enforces the budget cap",
+  "node": "Track Plan",
+  "status": "PASS",
+  "seconds": 12.4,
+  "detail": ""
+ },
+ {
+  "test": "Parse Evidence parses fenced JSON",
+  "node": "Parse Evidence",
+  "status": "PASS",
+  "seconds": 12.3,
+  "detail": ""
+ },
+ {
+  "test": "MCP check_links flags the broken link",
+  "node": "MCP check_links",
+  "status": "PASS",
+  "seconds": 14.0,
+  "detail": ""
+ },
+ {
+  "test": "Quality Report matches golden KPIs",
+  "node": "Quality Report",
+  "status": "PASS",
+  "seconds": 12.3,
+  "detail": ""
+ },
+ {
+  "test": "Run Metrics summarises all steps",
+  "node": "Run Metrics",
+  "status": "PASS",
+  "seconds": 12.5,
+  "detail": ""
+ },
+ {
+  "test": "Document to File converts the document",
+  "node": "Document to File",
+  "status": "PASS",
+  "seconds": 12.7,
+  "detail": ""
+ },
+ {
+  "test": "Save Markdown writes the file",
+  "node": "Save Markdown",
+  "status": "PASS",
+  "seconds": 12.7,
+  "detail": ""
+ },
+ {
   "test": "Head Planner - Plan writes >= 8 questions",
   "node": "Head Planner - Plan",
   "status": "PASS",
-  "seconds": 37.7,
+  "seconds": 41.3,
   "detail": ""
  },
  {
   "test": "Analyst Agent builds cited tables + SWOT",
   "node": "Analyst Agent",
   "status": "PASS",
-  "seconds": 49.6,
+  "seconds": 45.4,
   "detail": ""
  },
  {
   "test": "Strategy Agent covers all GTM sections",
   "node": "Strategy Agent",
   "status": "PASS",
-  "seconds": 55.6,
+  "seconds": 55.4,
   "detail": ""
  },
  {
   "test": "Head Planner - Document has all sections",
   "node": "Head Planner - Document",
   "status": "PASS",
-  "seconds": 42.0,
+  "seconds": 43.4,
   "detail": ""
  },
  {
   "test": "Research Agent returns cited JSON evidence",
   "node": "Research Agent",
-  "status": "FAIL",
-  "seconds": 223.3,
-  "detail": "AssertionError: Max iterations (20) reached. The agent could not complete the task within the allowed number of iterations."
+  "status": "PASS",
+  "seconds": 292.9,
+  "detail": ""
  }
 ]
