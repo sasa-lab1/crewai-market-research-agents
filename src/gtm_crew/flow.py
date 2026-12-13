@@ -21,7 +21,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from gtm_crew import gdocs
 from gtm_crew.crew import MCP_URL, GtmCrew
-from gtm_crew.research_core import check_links
+from gtm_crew.research_core import _redact, check_links, reset_search_budget
 
 log = logging.getLogger("gtm.flow")
 
@@ -40,7 +40,9 @@ class ContentFiltered(RuntimeError):
 
 
 def _is_content_filter(exc: BaseException) -> bool:
-    """Azure content-filter blocks fail the same way every time, so don't retry them."""
+    """An Azure content-filter block (Prompt Shields false positives are triggered by fetched web
+    page text). Retried once like any other failure: agents take a different path through the web
+    on each attempt, so a retry often passes."""
     return "content_filter" in str(exc) or "ResponsibleAIPolicyViolation" in str(exc)
 
 
@@ -132,7 +134,9 @@ class GtmFlow(Flow[GtmState]):
         attempts = 0
 
         @retry(stop=stop_after_attempt(2), wait=wait_exponential(min=5, max=30), reraise=True,
-               retry=retry_if_exception(lambda e: not _is_content_filter(e)))
+               before_sleep=lambda rs: log.error("step %s: attempt %d failed: %s: %s", step, rs.attempt_number,
+                                                 type(rs.outcome.exception()).__name__,
+                                                 _redact(str(rs.outcome.exception()))[:500]))
         def _kickoff():
             nonlocal attempts
             attempts += 1
@@ -183,6 +187,7 @@ class GtmFlow(Flow[GtmState]):
         logging.getLogger("gtm").setLevel(logging.INFO)
 
         log.info("run %s: product=%r market=%r", run_id, self.state.product, self.state.market)
+        reset_search_budget()
         try:
             httpx.post(MCP_URL, json={"jsonrpc": "2.0", "id": 0, "method": "tools/list"},
                        headers={"Accept": "application/json, text/event-stream"}, timeout=5).raise_for_status()

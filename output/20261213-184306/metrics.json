@@ -1,0 +1,80 @@
+{
+ "run_dir": "output\\20261213-184306",
+ "inputs": {
+  "product": "An AI-powered meeting notes and action-item assistant for small businesses",
+  "market": "United States SMB productivity software",
+  "brief": "Low-cost assistant that records, transcribes and summarises meetings and pushes action items to task tools. Need the competitive landscape, pricing, and a GTM launch plan."
+ },
+ "latency_min": 5.05,
+ "total_tokens": 390417,
+ "total_cost_usd": 0.1583,
+ "budget_cap_usd": 1.0,
+ "quality": {
+  "questions": 11,
+  "questions_answered_with_sources": 11,
+  "coverage_pct": 100.0,
+  "evidence_items": 11,
+  "verified_with_working_link": 11,
+  "primary_or_top_tier_pct": 63.6,
+  "links_checked": 10,
+  "broken_links": [],
+  "unverified_ids": []
+ },
+ "google_doc": {
+  "doc_id": "1Jlt0ymIbOm3HYcMTZAndnS4k4COK5-uUPT7q3T5hKJ8",
+  "title": "GTM Research Brief & Go\u2011to\u2011Market Strategy (20261213-184306)",
+  "url": "https://docs.google.com/document/d/1Jlt0ymIbOm3HYcMTZAndnS4k4COK5-uUPT7q3T5hKJ8/edit?usp=drivesdk",
+  "pdf_path": "output\\20261213-184306\\05_gtm_strategy_document.pdf",
+  "validation": {
+   "ok": true,
+   "missing_sections": [],
+   "evidence_ids_in_source": 11,
+   "evidence_ids_lost": [],
+   "unconverted_markdown_marks": 0,
+   "doc_chars": 28373
+  },
+  "seconds": 5.8
+ },
+ "steps": [
+  {
+   "step": "plan",
+   "seconds": 24.9,
+   "prompt_tokens": 550,
+   "completion_tokens": 2995,
+   "cost_usd": 0.0061,
+   "attempts": 1
+  },
+  {
+   "step": "research",
+   "seconds": 149.7,
+   "prompt_tokens": 335828,
+   "completion_tokens": 14383,
+   "cost_usd": 0.1127,
+   "attempts": 1
+  },
+  {
+   "step": "analyze",
+   "seconds": 30.5,
+   "prompt_tokens": 2827,
+   "completion_tokens": 4662,
+   "cost_usd": 0.01,
+   "attempts": 1
+  },
+  {
+   "step": "strategize",
+   "seconds": 38.1,
+   "prompt_tokens": 4141,
+   "completion_tokens": 4960,
+   "cost_usd": 0.011,
+   "attempts": 1
+  },
+  {
+   "step": "document",
+   "seconds": 51.0,
+   "prompt_tokens": 12366,
+   "completion_tokens": 7705,
+   "cost_usd": 0.0185,
+   "attempts": 1
+  }
+ ]
+}

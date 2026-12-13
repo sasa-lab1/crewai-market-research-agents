@@ -1,0 +1,126 @@
+{
+ "evidence": [
+  {
+   "id": "E1",
+   "question": "Q1",
+   "claim": "Fact.MR estimates the global AI meeting assistants market at USD 3.40 billion in 2026 and forecasts growth to USD 24.84 billion by 2036 (CAGR ~22%); North America is estimated at USD 1.39 billion (41% of 2026 revenue).",
+   "source_title": "AI Meeting Assistants Market Size, Share & Forecast 2036 | Fact.MR",
+   "url": "https://www.factmr.com/report/ai-meeting-assistants-market",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This report provides a market-level TAM estimate for AI meeting assistants (global and North America). It does not break out a specific TAM/SAM/SOM for 'meeting-transcription + action-item automation' limited to US SMBs; calculating TAM/SAM/SOM for US SMBs will require combining per-company willingness-to-pay or ARPU assumptions with SMB counts (see Q3 source)."
+  },
+  {
+   "id": "E2",
+   "question": "Q2",
+   "claim": "Microsoft’s Work Trend Index (annual reports) documents rising hybrid/remote work and increased meeting loads (e.g., reports showing higher share of hybrid work and increases in meeting interruptions), supporting remote/hybrid work as a growth driver for meeting-capture tools.",
+   "source_title": "Work Trend Index – Great Expectations: Making Hybrid Work Work | Microsoft",
+   "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/great-expectations-making-hybrid-work-work",
+   "source_tier": "top-tier",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Microsoft Work Trend Index provides primary telemetry and survey evidence that hybrid/remote work and rising meeting volumes are market tailwinds for automated meeting tools; use with other analyst forecasts to build near-term growth assumptions."
+  },
+  {
+   "id": "E3",
+   "question": "Q3",
+   "claim": "The U.S. Census Bureau reports there were 5.58 million U.S. firms that had at least one employee but fewer than 500 employees in 2023—useful as the addressable pool for SMB-targeting (SBA definition generally uses <500 employees).",
+   "source_title": "Census Bureau Provides Resources, Data Tools, Website for Small Businesses | U.S. Census",
+   "url": "https://www.census.gov/library/stories/2026/05/small-business-week.html",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This establishes the count of employer SMBs; further segmentation by employee-size buckets (1–10, 11–50, 51–250) and verticals will be required to prioritize ICPs and to translate TAM into SAM/SOM."
+  },
+  {
+   "id": "E4",
+   "question": "Q4",
+   "claim": "Fathom’s product overview explicitly lists core JTBD/use-cases—capture and summarize Zoom/Google Meet/Teams calls, generate instant AI summaries and action items, support sales coaching, onboarding, product research and cross-team search—indicating the meeting types that drive adoption (sales demos, customer calls, coaching, internal reviews).",
+   "source_title": "Fathom Product Overview: AI Meeting Notes, Summaries & Search | Fathom",
+   "url": "https://www.fathom.ai/overview",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Use these explicit product-use descriptions to prioritize features: live capture, summaries & action-item extraction, trackers, Ask (search across calls)."
+  },
+  {
+   "id": "E5",
+   "question": "Q5",
+   "claim": "Otter.ai’s pricing and product pages show a freemium → Pro ($8.33–$16.99/user/mo) → Business ($19.99–$30/user/mo) tiered subscription model with live transcription, automated summaries and integrations—illustrating a mainstream commercial competitor and business model in the space.",
+   "source_title": "Pricing | Otter.ai",
+   "url": "https://otter.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Otter.ai is a major incumbent to include in competitive mapping; its public pricing and feature set provide a baseline for SMB-targeted packaging and market positioning."
+  },
+  {
+   "id": "E6",
+   "question": "Q6",
+   "claim": "Fireflies.ai publishes a freemium plan plus paid tiers (Pro ≈ $10/user/mo billed annually; Business ≈ $19/user/mo billed annually) with seat-based pricing, AI credits, and differentiated storage/AI summary limits—evidence of common per-seat subscription pricing and freemium-to-paid upgrade behavior in the category.",
+   "source_title": "Pricing & Plans | Fireflies.ai",
+   "url": "https://fireflies.ai/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Use Fireflies’ publicly documented tiers and limits as direct market data for competitor pricing/packaging benchmarks for SMB GTM planning."
+  },
+  {
+   "id": "E7",
+   "question": "Q7",
+   "claim": "Avoma’s pricing and product pages show feature-led packaging (\"recorder\" seats vs free viewers) plus add-ons for Conversation Intelligence and Revenue Intelligence—demonstrating competitor positioning around integrations, coaching analytics, and CRM syncs (speaker diarization, action items, call scoring).",
+   "source_title": "Avoma Pricing — Flexible & Affordable Plans | Avoma",
+   "url": "https://www.avoma.com/pricing",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Avoma’s public docs help map feature parity/gaps (recorder-seat billing, add-on modules for conversation/revenue intelligence) and indicate enterprise orientation for some feature sets."
+  },
+  {
+   "id": "E8",
+   "question": "Q8",
+   "claim": "Google Calendar developer docs describe Calendar REST APIs and the Calendar MCP server (Calendar Model Context Protocol) that let third-party AI agents list calendars, retrieve events, and create/update events—showing the standard, supported integration pattern to create/append action-items to users' calendars programmatically.",
+   "source_title": "Google Calendar | Google for Developers",
+   "url": "https://developers.google.com/workspace/calendar",
+   "source_tier": "primary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This is a primary technical source for estimating engineering effort and the integration pattern for calendar-based action-item automation (OAuth, scopes, APIs, and MCP server)."
+  },
+  {
+   "id": "E9",
+   "question": "Q9",
+   "claim": "Benchmark guidance for SaaS GTM metrics commonly cites an LTV:CAC target near 3:1 and recommends measuring CAC payback period; Paddle’s SaaS guidance explains the 3:1 LTV:CAC benchmark and the importance of CAC payback.",
+   "source_title": "How to calculate CAC and the CAC/LTV ratio correctly | Paddle",
+   "url": "https://www.paddle.com/resources/cac-ltv-ratio",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Paddle provides a widely-cited benchmark (LTV:CAC ~3:1) useful when setting initial CAC/LTV targets; combine with category-specific CAC data (requires primary measurement or vendor benchmarking) to set realistic CAC for SMB self-serve vs field-sales motions."
+  },
+  {
+   "id": "E10",
+   "question": "Q10",
+   "claim": "A July 2024 legal survey (Kilpatrick Townsend) summarizes U.S. wiretapping/recording laws: the majority of states (37 + D.C.) are one-party consent; a smaller set (including California, Connecticut, Florida, Illinois, Maryland, Massachusetts, Montana, New Hampshire, Oregon, Pennsylvania, Washington) require all-party consent—meaning vendors should implement consent flows and consent-recording defaults to cover strict jurisdictions.",
+   "source_title": "Wiretap Laws in the United States | Kilpatrick Townsend",
+   "url": "https://ktslaw.com/insights/alert/2024/7/wiretap-laws-in-the-united-states",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "This legal-firm summary is authoritative for planning product consent UX and legal compliance; product teams should confirm state statute text for exact requirements (state codes) and implement conservative 'all-party consent' UX where participants may be in multiple states."
+  },
+  {
+   "id": "E11",
+   "question": "Q11",
+   "claim": "A practical pricing benchmark and launch KPI is the SaaS LTV:CAC ~3:1 target with a CAC payback objective near 12 months; measuring trial-to-paid conversion, short-term payback, and retention cohorts are standard metrics to validate pricing during pilots.",
+   "source_title": "How to calculate CAC and the CAC/LTV ratio correctly | Paddle",
+   "url": "https://www.paddle.com/resources/cac-ltv-ratio",
+   "source_tier": "secondary",
+   "retrieved_at": "2026-12-13",
+   "verified": true,
+   "notes": "Paddle documents the LTV:CAC benchmark and payback considerations; specific experiment designs (conjoint analysis, A/B pricing, pricing pilots) are standard practice but require primary testing (recommend: 200-response willingness-to-pay survey; 2-week A/B pricing pilot; 12-week trial cohorts). I was unable to fetch Simon-Kucher or ProfitWell method documents during this run; include those vendors' frameworks in follow-up primary research."
+  }
+ ],
+ "unanswered_questions": []
+}

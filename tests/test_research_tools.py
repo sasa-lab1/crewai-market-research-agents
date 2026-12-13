@@ -67,20 +67,38 @@ def test_serpapi_search_retries_rate_limit_then_succeeds(monkeypatch):
     assert len(out["results"]) == 2 and replies == []
 
 
-def test_serpapi_search_gives_up_after_four_attempts(monkeypatch):
+def test_serpapi_search_gives_up_after_four_attempts_and_reports_error(monkeypatch):
     calls = []
     monkeypatch.setattr(httpx, "get", lambda url, **kw: calls.append(1) or response(429, json={}))
-    with pytest.raises(httpx.HTTPStatusError):
-        research_core.serpapi_search("always limited")
+    out = research_core.serpapi_search("always limited")
     assert len(calls) == 4
+    assert out["error"] == "SerpAPI returned HTTP 429" and out["results"] == []
 
 
 def test_serpapi_search_does_not_retry_auth_errors(monkeypatch):
     calls = []
-    monkeypatch.setattr(httpx, "get", lambda url, **kw: calls.append(1) or response(401, json={}))
-    with pytest.raises(httpx.HTTPStatusError):
-        research_core.serpapi_search("bad key")
-    assert len(calls) == 1
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: calls.append(1) or response(401, json={"error": "Invalid API key."}))
+    out = research_core.serpapi_search("bad key")
+    assert len(calls) == 1 and out["error"] == "SerpAPI returned HTTP 401: Invalid API key."
+
+
+def test_serpapi_search_does_not_retry_when_monthly_quota_is_used_up(monkeypatch):
+    calls = []
+    body = {"error": "Your account has run out of searches."}
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: calls.append(1) or response(429, json=body))
+    out = research_core.serpapi_search("no quota")
+    assert len(calls) == 1 and "run out of searches" in out["error"]
+
+
+def test_api_key_never_appears_in_errors_or_logs(monkeypatch, caplog):
+    def fake_get(url, params=None, **kw):
+        full = f"{url}?q=x&api_key={params['api_key']}"
+        return httpx.Response(503, request=httpx.Request("GET", full), json={})
+    monkeypatch.setattr(httpx, "get", fake_get)
+    with caplog.at_level("WARNING"):
+        out = research_core.serpapi_search("leak check")
+    assert "test-key" not in json.dumps(out) and "test-key" not in caplog.text
+    assert "api_key=***" in caplog.text            # retry messages are redacted
 
 
 # ---- CrewAI SerpAPI tool ---------------------------------------------------------------
@@ -168,3 +186,17 @@ def test_check_links_classifies_and_deduplicates(monkeypatch):
     status = {r["url"]: r["status"] for r in out["results"]}
     assert status["https://nohead.example/"] == 200            # HEAD rejected, GET fallback used
     assert status["https://blocked.example/"] == 403           # exists but blocks bots: counted as working
+
+
+def test_search_budget_stops_paid_searches_but_not_cached_ones(monkeypatch):
+    calls = []
+    monkeypatch.setattr(httpx, "get", lambda url, **kw: calls.append(1) or response(json=SERP_JSON, url=url))
+    monkeypatch.setenv("SERPAPI_MAX_SEARCHES_PER_RUN", "2")
+    research_core.reset_search_budget()
+    assert research_core.serpapi_search("q1")["results"]
+    assert research_core.serpapi_search("q2")["results"]
+    over = research_core.serpapi_search("q3")
+    assert "budget" in over["error"] and "fetch_page" in over["error"] and len(calls) == 2
+    assert research_core.serpapi_search("q1")["results"] and len(calls) == 2      # cache hit: free
+    research_core.reset_search_budget()
+    assert research_core.serpapi_search("q4")["results"] and len(calls) == 3      # new run, new budget

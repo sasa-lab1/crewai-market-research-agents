@@ -69,8 +69,19 @@ def _now() -> str:
 
 # ---- retries ----------------------------------------------------------------
 
+def _redact(text: str) -> str:
+    """Hide API keys in messages: httpx errors include the full request URL."""
+    return re.sub(r"(api_key=)[^&\s'\"]+", r"\1***", text)
+
+
+def _quota_exhausted(resp: httpx.Response) -> bool:
+    return "run out of searches" in resp.text.lower()
+
+
 def _is_retryable(exc: BaseException) -> bool:
     if isinstance(exc, httpx.HTTPStatusError):
+        if _quota_exhausted(exc.response):     # monthly quota used up: waiting won't help
+            return False
         return exc.response.status_code in (429, 500, 502, 503, 504)
     return isinstance(exc, (httpx.TransportError, httpx.TimeoutException))
 
@@ -81,7 +92,8 @@ def _retry(attempts: int, max_wait: float):
         wait=wait_exponential(multiplier=1, min=1, max=max_wait),
         stop=stop_after_attempt(attempts),
         reraise=True,
-        before_sleep=lambda rs: log.warning("retrying after %s (attempt %d)", rs.outcome.exception(), rs.attempt_number),
+        before_sleep=lambda rs: log.warning("retrying after %s (attempt %d)", _redact(str(rs.outcome.exception())),
+                                            rs.attempt_number),
     )
 
 
@@ -101,6 +113,19 @@ _get_page = _retry(attempts=2, max_wait=2)(lambda url: _http_get(url, None, 15))
 
 # ---- SerpAPI search -----------------------------------------------------------
 
+# Per-run cap on paid SerpAPI calls (cache hits are free). 0 disables search entirely.
+_searches_used = 0
+
+
+def reset_search_budget() -> None:
+    global _searches_used
+    _searches_used = 0
+
+
+def _search_budget() -> int:
+    return int(os.getenv("SERPAPI_MAX_SEARCHES_PER_RUN", "25"))
+
+
 def serpapi_search(query: str, num_results: int = 8, engine: str = "google") -> dict[str, Any]:
     """Search the web with SerpAPI. engine: 'google' or 'google_news'."""
     key = f"{engine}|{num_results}|{query}"
@@ -111,9 +136,30 @@ def serpapi_search(query: str, num_results: int = 8, engine: str = "google") -> 
     if not api_key:
         return {"error": "SERPAPI_API_KEY is not set in .env", "query": query, "results": []}
 
+    global _searches_used
+    if _searches_used >= _search_budget():
+        return {"error": f"Search budget for this run is used up ({_search_budget()} searches). Do not search "
+                         "again: use fetch_page on official sources you know (pricing pages, official "
+                         "statistics) instead.", "query": query, "results": []}
+    _searches_used += 1
+
     t0 = time.perf_counter()
-    resp = _get("https://serpapi.com/search.json",
-                {"engine": engine, "q": query, "num": num_results, "api_key": api_key}, 20)
+    try:
+        resp = _get("https://serpapi.com/search.json",
+                    {"engine": engine, "q": query, "num": num_results, "api_key": api_key}, 20)
+    except httpx.HTTPStatusError as e:
+        # Report the failure to the agent as data (it then uses its other tools), never with the key.
+        try:
+            reason = e.response.json().get("error", "")
+        except ValueError:
+            reason = ""
+        msg = f"SerpAPI returned HTTP {e.response.status_code}" + (f": {reason}" if reason else "")
+        log.warning("serpapi %r failed: %s", query, msg)
+        return {"error": msg, "query": query, "results": []}
+    except httpx.HTTPError as e:
+        msg = _redact(f"SerpAPI request failed: {type(e).__name__}: {e}")
+        log.warning("serpapi %r failed: %s", query, msg)
+        return {"error": msg, "query": query, "results": []}
     raw = resp.json()
     items = raw.get("news_results") if engine == "google_news" else raw.get("organic_results")
     results = [

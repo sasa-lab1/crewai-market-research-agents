@@ -14,7 +14,7 @@ from crewai import Agent, Crew, Process, Task
 from crewai.mcp import MCPServerHTTP, create_static_tool_filter
 from crewai.project import CrewBase, agent, task
 
-from gtm_crew.llm import foundry_llm
+from gtm_crew.llm import foundry_chat_llm, foundry_llm
 from gtm_crew.tools import SerpApiSearchTool
 
 MCP_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8000/mcp")
@@ -149,7 +149,7 @@ class GtmCrew:
             expected_output="A cited go-to-market strategy document for {product}.",
             agent=planner,
         )
-        return GtmChatCrew(agents=[planner], tasks=[pipeline], chat_llm=self.llm)
+        return GtmChatCrew(agents=[planner], tasks=[pipeline], chat_llm=foundry_chat_llm())
 
     # ---- One-step crews, used by the Flow ----------------------------------
 

@@ -182,6 +182,7 @@ Copy `.env.example` to `.env` and fill in the values.
 |---|---|---|
 | `AZURE_ENDPOINT`, `AZURE_API_KEY`, `AZURE_API_VERSION`, `AZURE_DEPLOYMENT_NAME` | yes | Microsoft Foundry deployment (Foundry portal → *Models + endpoints*) |
 | `SERPAPI_API_KEY` | yes | Web search |
+| `SERPAPI_MAX_SEARCHES_PER_RUN` | | Cap on paid SerpAPI searches per CrewAI run (default 25; cached searches are free). When reached, the agent is told to use `fetch_page` on known official sources instead. `0` turns web search off |
 | `MCP_SERVER_URL` | | Default `http://127.0.0.1:8000/mcp` |
 | `MCP_HOST`, `MCP_PORT` | | Set `MCP_HOST=0.0.0.0` to let n8n on another machine reach the server |
 | `LLM_CONTEXT_WINDOW` | important | The model's context window in tokens (272000 for gpt-5-mini). CrewAI cannot infer it from a custom deployment name; see error 5 in [section 6](#6-error-resolutions) |
@@ -265,7 +266,7 @@ The brief asks for each component to be tested on its own. Each component has a 
 
 | Component | Test | What it checks |
 |---|---|---|
-| Unit tests (mocked) | `python -m pytest` (41 tests, ~7 s, free) | SerpAPI, MCP and Google Docs with **mocked** HTTP and APIs: result parsing, caching, retries and give-up rules, error reporting, link classification, MCP tool registration and calls, Doc upload, PDF export and post-write validation, the quality-KPI formula (golden values), research retry, budget cap |
+| Unit tests (mocked) | `python -m pytest` (44 tests, ~7 s, free) | SerpAPI, MCP and Google Docs with **mocked** HTTP and APIs: result parsing, caching, retries and give-up rules, error reporting, link classification, MCP tool registration and calls, Doc upload, PDF export and post-write validation, the quality-KPI formula (golden values), research retry, budget cap |
 | MCP tools | `bash tests/mcp_curl_tests.sh` | Each tool with **curl** over JSON-RPC: handshake, tool list, live page, 404, DNS failure, broken-link detection and de-duplication, search, unknown tool |
 | n8n nodes | `python n8n/test_nodes.py` (`--no-llm` for the free ones; a name filter runs one test) | Each node on its own, the command-line equivalent of **Execute step**: upstream nodes are replaced by fixture data (`tests/fixtures/`), downstream nodes are removed, and the node's output is checked |
 | CrewAI tasks | `python -m gtm_crew.main`, then `python tests/check_crewai_run.py [output/<run_id>]` | A full run, then 16 checks on every task's output, the export, and the KPIs |
@@ -283,7 +284,7 @@ The brief asks for each component to be tested on its own. Each component has a 
 
 ## 5. Test runs
 
-### 5.0 Unit tests with mocks: 41/41 passed (13 Dec 2026)
+### 5.0 Unit tests with mocks: 44/44 passed (13 Dec 2026)
 
 | File | Tests | Covers |
 |---|---|---|
@@ -292,6 +293,7 @@ The brief asks for each component to be tested on its own. Each component has a 
 | `tests/test_gdocs.py` | 9 | Upload as a Google Doc (multipart body, conversion, folder), PDF saved, post-write validation (missing sections, lost evidence IDs, unconverted markdown), retries on Google 429/503, sign-in detection |
 | `tests/test_flow_logic.py` | 9 | JSON parsing with fences or prose, quality KPIs against golden values, the `Q1 (label)` regression, research retry then stop, budget cap |
 | `tests/test_reproducibility.py` | 4 | Figure normalisation and fact matching |
+| `tests/test_chat_llm.py` | 3 | The `crewai chat` tool-name fix (error 11) |
 
 ### 5.1 MCP tools with curl: 8/8 passed (13 Dec 2026)
 
@@ -339,6 +341,7 @@ All runs used the brief in `briefs/ai_meeting_assistant.json`.
 | 20261213-121400 | 3.6 min | 115k | $0.08 | 12 | 0 | 0% | 0% | 0 | 12/16 | Research Agent asked for confirmation instead of answering (error 4) |
 | 20261213-121818 | 7.1 min | 345k | $0.18 | 10 | 14 | 70% | 69% | 0 | 14/16 | Context summarization dropped the plan (error 5) |
 | **20261213-122634** | **5.9 min** | 367k | **$0.16** | 10 | 20 | **100%** | **94%** | **0** | 15/16 | All KPIs met; the table-format check was fixed afterwards (error 6) |
+| 20261213-184306 | 5.1 min | 390k | $0.16 | 11 | 11 | 100% | 64% | 0 | 15/16 | Run from `crewai chat` (screenshots in `docs/screenshots/`), with the 12-search budget. Source quality below target: fewer searches meant more secondary sources |
 
 Time per step in the final run:
 
@@ -424,6 +427,7 @@ topics. Results are written to `output/reproducibility.json`.
 | 8 | n8n | Run stopped at *Upload to Google Docs*: `Unable to sign without access token` | The Google Drive credential was imported (client ID and secret) but never signed in | In the n8n editor, open **Google Drive (GTM docs)** and click **Sign in with Google** |
 | 9 | n8n | Run stopped in research: `Could not connect to your MCP server`; SerpAPI `The service is receiving too many requests from you` | The MCP server was not running; the SerpAPI plan's hourly limit was used up by the earlier runs | Start the MCP server before every run (`run_n8n.py` needs it); wait for the SerpAPI limit to reset. The search cache avoids repeat queries |
 | 10 | SerpAPI | `The service is receiving too many requests from you` on most calls | The free plan's 250 searches a month were used up by the day's test runs (0 left) | Wait for the monthly reset or upgrade the plan. Runs still finish: agents fall back to MCP `fetch_page` on known sources, and the 24 h cache serves repeated searches. Use `--no-llm` node tests and the mocked unit tests, which use no searches |
+| 11 | CrewAI chat | After the brief was entered: `WARNING: Function 'gtm_crew' not found in available functions`, and an empty reply; the pipeline never ran | A CrewAI bug: `crewai chat` registers the crew function as `GtmCrew`, but sends the tool to the model under the sanitized name `gtm_crew`, so the model's call is not found | `crewai chat` uses `foundry_chat_llm()`, whose function lookup also accepts the sanitized name. Verified with the real model: the call now reaches the pipeline with product, market and brief |
 
 ### 6.2 Found while building
 

@@ -14,6 +14,7 @@ def isolated_research(tmp_path, monkeypatch):
     monkeypatch.setenv("SERPAPI_API_KEY", "test-key")
     monkeypatch.setattr(research_core._get.retry, "wait", wait_none())
     monkeypatch.setattr(research_core._get_page.retry, "wait", wait_none())
+    research_core.reset_search_budget()
 
 
 def response(status: int = 200, *, json=None, text: str | None = None, url: str = "https://example.com/",
