@@ -1,0 +1,82 @@
+{
+ "runs": [
+  "20261212-232153",
+  "20261213-121818",
+  "20261213-122634"
+ ],
+ "overlap_pct": 17.0,
+ "consistency_pct": 86.7,
+ "target_pct": 80.0,
+ "pairs": [
+  {
+   "run_a": "20261212-232153",
+   "run_b": "20261213-121818",
+   "facts": 10,
+   "matched": 2,
+   "consistent": 2,
+   "conflicts": [],
+   "overlap_pct": 20.0,
+   "consistency_pct": 100.0
+  },
+  {
+   "run_a": "20261212-232153",
+   "run_b": "20261213-122634",
+   "facts": 10,
+   "matched": 3,
+   "consistent": 3,
+   "conflicts": [],
+   "overlap_pct": 30.0,
+   "consistency_pct": 100.0
+  },
+  {
+   "run_a": "20261213-121818",
+   "run_b": "20261212-232153",
+   "facts": 14,
+   "matched": 2,
+   "consistent": 2,
+   "conflicts": [],
+   "overlap_pct": 14.3,
+   "consistency_pct": 100.0
+  },
+  {
+   "run_a": "20261213-121818",
+   "run_b": "20261213-122634",
+   "facts": 14,
+   "matched": 2,
+   "consistent": 1,
+   "conflicts": [
+    {
+     "a": "E4: Otter.ai's public pricing page lists tiers (Basic/Free; Pro; Business; Enterprise). The Pro tier is shown at $16.99 per user/month (monthly)",
+     "b": "E8: Public competitor pricing shows common SMB price points in the low-to-mid per-user range: Otter lists Pro at $8.33/user/mo (annual) and Busi"
+    }
+   ],
+   "overlap_pct": 14.3,
+   "consistency_pct": 50.0
+  },
+  {
+   "run_a": "20261213-122634",
+   "run_b": "20261212-232153",
+   "facts": 20,
+   "matched": 4,
+   "consistent": 4,
+   "conflicts": [],
+   "overlap_pct": 20.0,
+   "consistency_pct": 100.0
+  },
+  {
+   "run_a": "20261213-122634",
+   "run_b": "20261213-121818",
+   "facts": 20,
+   "matched": 2,
+   "consistent": 1,
+   "conflicts": [
+    {
+     "a": "E8: Public competitor pricing shows common SMB price points in the low-to-mid per-user range: Otter lists Pro at $8.33/user/mo (annual) and Busi",
+     "b": "E4: Otter.ai's public pricing page lists tiers (Basic/Free; Pro; Business; Enterprise). The Pro tier is shown at $16.99 per user/month (monthly)"
+    }
+   ],
+   "overlap_pct": 10.0,
+   "consistency_pct": 50.0
+  }
+ ]
+}

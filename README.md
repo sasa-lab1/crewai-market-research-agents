@@ -168,7 +168,11 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -e .                  # or: pip install -r requirements.txt
 ```
 
-The project also uses the uv layout (`pyproject.toml`, `src/gtm_crew/`), so `uv sync` followed by `uv run gtm_crew` works too.
+Or with **uv**, which installs the exact versions pinned in `uv.lock` (165 packages), plus pytest:
+```bash
+uv sync                           # creates .venv from uv.lock, including the dev group (pytest)
+uv run gtm_crew                   # = python -m gtm_crew.main
+```
 
 ### 2.3 Environment variables
 
@@ -261,20 +265,33 @@ The brief asks for each component to be tested on its own. Each component has a 
 
 | Component | Test | What it checks |
 |---|---|---|
+| Unit tests (mocked) | `python -m pytest` (41 tests, ~7 s, free) | SerpAPI, MCP and Google Docs with **mocked** HTTP and APIs: result parsing, caching, retries and give-up rules, error reporting, link classification, MCP tool registration and calls, Doc upload, PDF export and post-write validation, the quality-KPI formula (golden values), research retry, budget cap |
 | MCP tools | `bash tests/mcp_curl_tests.sh` | Each tool with **curl** over JSON-RPC: handshake, tool list, live page, 404, DNS failure, broken-link detection and de-duplication, search, unknown tool |
 | n8n nodes | `python n8n/test_nodes.py` (`--no-llm` for the free ones; a name filter runs one test) | Each node on its own, the command-line equivalent of **Execute step**: upstream nodes are replaced by fixture data (`tests/fixtures/`), downstream nodes are removed, and the node's output is checked |
 | CrewAI tasks | `python -m gtm_crew.main`, then `python tests/check_crewai_run.py [output/<run_id>]` | A full run, then 16 checks on every task's output, the export, and the KPIs |
+| Reproducibility | `python tests/reproducibility.py [runs…]` | Compares the facts of every pair of runs; see [5.5](#55-reproducibility) |
 
 **Fixtures and golden outputs.**
 - The n8n tests use a fixed research plan, research output, analysis and GTM plan (`tests/fixtures/`).
 - The *Quality Report* test compares the node's output to golden KPI values computed from those fixtures.
 - The agent tests check the structure of each agent's output.
+- `tests/test_flow_logic.py` checks the quality-KPI formula against golden values for a fixed set of evidence.
 
 **Human review.** Score the final document 1–5 on clarity, feasibility and differentiation (target ≥ 4).
 
 ---
 
 ## 5. Test runs
+
+### 5.0 Unit tests with mocks: 41/41 passed (13 Dec 2026)
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/test_research_tools.py` | 14 | SerpAPI search (parsing, cache, news engine, missing key, retry on 429/503, give up after 4 tries, no retry on 401), the CrewAI SerpAPI tool, `fetch_page` (text extraction, truncation, 404, network error, snapshot cache), `check_links` (404, HEAD→GET fallback, bot blocks, timeouts, de-duplication) |
+| `tests/test_mcp_server.py` | 5 | The three MCP tools are registered with the right schemas; each tool call reaches the right function; unknown tools are rejected |
+| `tests/test_gdocs.py` | 9 | Upload as a Google Doc (multipart body, conversion, folder), PDF saved, post-write validation (missing sections, lost evidence IDs, unconverted markdown), retries on Google 429/503, sign-in detection |
+| `tests/test_flow_logic.py` | 9 | JSON parsing with fences or prose, quality KPIs against golden values, the `Q1 (label)` regression, research retry then stop, budget cap |
+| `tests/test_reproducibility.py` | 4 | Figure normalisation and fact matching |
 
 ### 5.1 MCP tools with curl: 8/8 passed (13 Dec 2026)
 
@@ -343,9 +360,51 @@ KPIs for the final run against the brief's targets:
 | Latency, brief to drafted document | < 15 min | **5.9 min** |
 | Cost per run | within cap ($1.00) | **$0.16** |
 | Strategy quality, human rubric | ≥ 4/5 | to be scored |
-| Reproducibility, consistent facts across runs | ≥ 80% | to be measured over repeated runs |
+| Reproducibility, consistent facts across runs | ≥ 80% | **86.7%** over 3 runs; see [5.5](#55-reproducibility) |
 
 The Google Doc export and post-write validation passed in this run.
+
+### 5.4 n8n full runs (`python n8n/run_n8n.py`)
+
+| Run | Latency | Tokens | Cost (exact) | Questions | Evidence | Coverage | Primary / top-tier | Broken links | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| 20261212-224007 | 10.6 min | 97k | $0.08 | 12 | 21 | 92% | 100% | 0 | Completed, but all 37 SerpAPI calls failed (error 1) |
+| **20261213-133606** | **10.0 min** | 1.10M | **$0.35** | 12 | 38 | **100%** | **89%** | **0** | All agents and KPIs passed; stopped at *Upload to Google Docs* (error 8) |
+| 2026-12-13 19:23 | – | 10k | $0.01 | – | – | – | – | – | Stopped in research: MCP server not running, SerpAPI rate limit (error 9) |
+| **20261213-145013** | **7.9 min** | 151k | **$0.10** | 12 | 25 | **100%** | **100%** | **0** | **Complete**: Google Doc and PDF exported, validation OK. 21 of 23 SerpAPI calls failed (monthly quota used up, error 10); the agent used MCP `fetch_page` on known sources instead |
+
+Time per step in run 20261213-133606:
+
+| Step | Seconds |
+|---|---|
+| plan | 21 |
+| research | 474 |
+| analyze | 26 |
+| strategize | 28 |
+| document | 54 |
+
+The run used 48 model calls, 24 SerpAPI calls and 19 MCP calls, with no tool errors.
+
+### 5.5 Reproducibility
+
+`tests/reproducibility.py` compared the three CrewAI runs with evidence (20261212-232153, 20261213-121818
+and 20261213-122634; same brief). It matches each fact to the most similar fact of the other run: same source
+domain, and similar wording or a shared figure. Then it checks that the figures agree.
+
+| Measure | Result |
+|---|---|
+| **Consistency**: of the facts two runs both report, the share whose figures agree (the KPI) | **86.7%** (target ≥ 80%) |
+| Overlap: share of facts that another run also reports | 17% |
+
+- **The one conflict:** Otter's Pro plan quoted per month ($16.99) in one run and per month billed annually
+  ($8.33) in another. Both are correct; they use different billing bases.
+- **The low overlap:** the Head Planner writes a different set of questions each run, so the runs research
+  partly different topics and cite different sources. Facts that recur do agree.
+- **Small sample:** only 15 facts matched across the runs, so the 86.7% rests on a small sample, and one run
+  (20261212-232153) predates the prompt fixes.
+
+To raise the overlap, reuse one research plan across runs, or ask the Head Planner for a fixed list of question
+topics. Results are written to `output/reproducibility.json`.
 
 ---
 
@@ -362,6 +421,9 @@ The Google Doc export and post-write validation passed in this run.
 | 5 | CrewAI | Coverage only 70%; the agent said the question text "was not present"; the log showed *Context summarization triggered* | The deployment's name is not a chat model name, so CrewAI assumed a ~7k-token context window and kept summarising, dropping the research plan | `context_window_size` is set explicitly (`LLM_CONTEXT_WINDOW=272000`). Summarization no longer triggers; coverage 100% |
 | 6 | CrewAI | Check *competitor table + pricing matrix* failed | The Analyst wrote the comparison as nested bullets | The task's expected output requires markdown tables, one row per competitor. Re-tested: 16 table rows |
 | 7 | CrewAI | Coverage reported 0% although every evidence item answered a question | Evidence items labelled `"Q1 (TAM/SAM/SOM)"` did not match `Q1` | The quality check reads the question number from the label |
+| 8 | n8n | Run stopped at *Upload to Google Docs*: `Unable to sign without access token` | The Google Drive credential was imported (client ID and secret) but never signed in | In the n8n editor, open **Google Drive (GTM docs)** and click **Sign in with Google** |
+| 9 | n8n | Run stopped in research: `Could not connect to your MCP server`; SerpAPI `The service is receiving too many requests from you` | The MCP server was not running; the SerpAPI plan's hourly limit was used up by the earlier runs | Start the MCP server before every run (`run_n8n.py` needs it); wait for the SerpAPI limit to reset. The search cache avoids repeat queries |
+| 10 | SerpAPI | `The service is receiving too many requests from you` on most calls | The free plan's 250 searches a month were used up by the day's test runs (0 left) | Wait for the monthly reset or upgrade the plan. Runs still finish: agents fall back to MCP `fetch_page` on known sources, and the 24 h cache serves repeated searches. Use `--no-llm` node tests and the mocked unit tests, which use no searches |
 
 ### 6.2 Found while building
 
@@ -381,18 +443,34 @@ The Google Doc export and post-write validation passed in this run.
 
 | | CrewAI | n8n |
 |---|---|---|
-| Last full run | 13 Dec 2026, after all fixes | 12 Dec 2026, **before** fixes 1 and 3 (SerpAPI failing) |
-| Latency | 5.9 min | 10.6 min (research step 8.3 min) |
-| Cost | $0.16 (367k tokens) | $0.08 (97k tokens) |
-| Coverage / primary or top-tier | 100% / 94% | 92% / 100% |
+| Run compared | 20261213-122634 | 20261213-133606 |
+| Latency | **5.9 min** | 10.0 min |
+| Research step | 174 s | 474 s |
+| Tokens | 367k | 1.10M |
+| Cost per run | $0.16 | $0.35 |
+| Questions / evidence items | 10 / 20 | 12 / 38 |
+| Coverage | 100% | 100% |
+| Primary or top-tier sources | **94%** | 89% |
 | Broken links | 0 | 0 |
-| Test status | 16 end-to-end checks; 15/16 in the final run, the remaining check fixed afterwards | 14/14 node tests |
+| Google Doc + PDF | Exported and validated | Exported and validated in run 20261213-145013 |
+| Reliability so far | After all fixes: 1 of 1 run complete. Before the fixes, 2 of 3 runs had research problems (errors 4, 5) | After the fixes: 2 of 3 runs completed every agent step. One of those stopped at the Google upload before sign-in (error 8); the third stopped because the MCP server was down (error 9) |
+| Tests | 41 unit tests; 16 end-to-end checks | 14/14 node tests |
 | How cost is tracked | Exact token counts per step | Estimated in the workflow; exact from `run_n8n.py` |
 | Strengths | Typed state, code-level retries and validation, chatbot | Visual debugging, step-by-step execution in the editor, no code needed to change prompts |
 
-The n8n figures come from a run where every SerpAPI call failed, so its research relied on MCP page
-fetches alone. A fair comparison needs a fresh n8n run with the fixes, then 2–3 runs of each
-implementation to measure reliability. Update this table after those runs.
+**Findings.**
+- **Results:** both reach the same coverage and 0 broken links.
+- **Speed and cost:** CrewAI is about 1.7× faster and about half the cost. Most of the difference is in the
+  research step: in n8n it took 474 s and most of the run's 48 model calls and 1.1M tokens.
+- **Evidence:** n8n collected more evidence items (38 against 20), because it ran 12 questions against 10.
+- **Ease of debugging:** n8n is easier to debug step by step in the editor. CrewAI is easier to test
+  automatically and to guard in code (retries, fail-fast on empty research, typed state).
+
+A later n8n run (20261213-145013) finished in 7.9 min for $0.10 with all KPIs met, but SerpAPI was out of
+quota during it, so it is not used for the speed and cost comparison.
+
+**Reliability:** the figures come from a single successful run of each. Repeat 2–3 runs of each to
+measure reliability properly.
 
 ---
 
@@ -401,7 +479,7 @@ implementation to measure reliability. Update this table after those runs.
 | Deliverable | Location |
 |---|---|
 | Exported n8n workflow JSON | `n8n/gtm_workflow.json` |
-| CrewAI project files (uv structure) | `pyproject.toml`, `src/gtm_crew/` |
-| Sample Google Doc output | Google Doc link in `output/20261213-122634/google_doc.json`; PDF at `output/20261213-122634/05_gtm_strategy_document.pdf` |
+| CrewAI project files (uv structure) | `pyproject.toml`, `uv.lock`, `src/gtm_crew/`, `tests/` |
+| Sample Google Doc output | **CrewAI:** link in `output/20261213-122634/google_doc.json`; PDF `output/20261213-122634/05_gtm_strategy_document.pdf`. **n8n:** link in `output/n8n/20261213-145013_metrics.json` (`google_doc.url`); PDF `output/n8n/20261213-145013_gtm_strategy_document.pdf` |
 | CrewAI chatbot screenshots | `docs/screenshots/` (from a `crewai chat` session) |
 | Documentation | This README |

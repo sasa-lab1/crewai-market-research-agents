@@ -1,0 +1,48 @@
+{
+ "implementation": "n8n",
+ "run_id": "2026-12-13T192318.764Z",
+ "status": "error",
+ "error": "Error in sub-node MCP Research Tools",
+ "started_at": "2026-12-13T19:23:18.764Z",
+ "stopped_at": "2026-12-13T19:30:12.707Z",
+ "latency_min": null,
+ "model_calls": 2,
+ "total_tokens": 9547,
+ "prompt_tokens": 2659,
+ "completion_tokens": 6888,
+ "total_cost_usd": 0.0144,
+ "in_workflow_estimate_usd": null,
+ "budget_cap_usd": null,
+ "quality": null,
+ "steps": null,
+ "tools": {
+  "serpapi_search": {
+   "calls": 72,
+   "errors": 24,
+   "error_samples": [
+    "The service is receiving too many requests from you",
+    "The service is receiving too many requests from you",
+    "The service is receiving too many requests from you"
+   ]
+  },
+  "MCP Research Tools": {
+   "calls": 3,
+   "errors": 3,
+   "error_samples": [
+    "Could not connect to your MCP server",
+    "Could not connect to your MCP server",
+    "Could not connect to your MCP server"
+   ]
+  },
+  "MCP fetch_page": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  },
+  "MCP check_links (Docs)": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  }
+ }
+}

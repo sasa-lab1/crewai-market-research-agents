@@ -1,0 +1,106 @@
+{
+ "implementation": "n8n",
+ "run_id": "20261213-145013",
+ "status": "success",
+ "error": null,
+ "started_at": "2026-12-13T19:50:13.299Z",
+ "stopped_at": "2026-12-13T19:58:10.198Z",
+ "latency_min": 7.88,
+ "model_calls": 10,
+ "total_tokens": 150662,
+ "prompt_tokens": 116547,
+ "completion_tokens": 34115,
+ "total_cost_usd": 0.0974,
+ "in_workflow_estimate_usd": 0.05,
+ "budget_cap_usd": 1,
+ "quality": {
+  "questions": 12,
+  "questions_answered_with_sources": 12,
+  "coverage_pct": 100,
+  "evidence_items": 25,
+  "verified_with_working_link": 23,
+  "primary_or_top_tier_pct": 100,
+  "links_checked": 7,
+  "broken_links": [],
+  "unverified_ids": [
+   "E2",
+   "E13"
+  ]
+ },
+ "steps": [
+  {
+   "step": "plan",
+   "seconds": 23.7,
+   "est_prompt_tokens": 810,
+   "est_completion_tokens": 2081,
+   "est_cost_usd": 0.0044
+  },
+  {
+   "step": "research",
+   "seconds": 332.2,
+   "est_prompt_tokens": 2831,
+   "est_completion_tokens": 4719,
+   "est_cost_usd": 0.0101
+  },
+  {
+   "step": "analyze",
+   "seconds": 29.9,
+   "est_prompt_tokens": 5272,
+   "est_completion_tokens": 3767,
+   "est_cost_usd": 0.0089
+  },
+  {
+   "step": "strategize",
+   "seconds": 31.9,
+   "est_prompt_tokens": 4517,
+   "est_completion_tokens": 3719,
+   "est_cost_usd": 0.0086
+  },
+  {
+   "step": "document",
+   "seconds": 55.2,
+   "est_prompt_tokens": 14839,
+   "est_completion_tokens": 7176,
+   "est_cost_usd": 0.0181
+  }
+ ],
+ "tools": {
+  "serpapi_search": {
+   "calls": 23,
+   "errors": 21,
+   "error_samples": [
+    "The service is receiving too many requests from you",
+    "The service is receiving too many requests from you",
+    "The service is receiving too many requests from you"
+   ]
+  },
+  "MCP Research Tools": {
+   "calls": 16,
+   "errors": 0,
+   "error_samples": []
+  },
+  "MCP fetch_page": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  },
+  "MCP check_links (Docs)": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  }
+ },
+ "google_doc": {
+  "url": "https://docs.google.com/document/d/1Q6YxwMo8R7nND_Oh6QY90-HgGnsCnK2MJmyXtPxlJS0/edit?usp=drivesdk",
+  "doc_id": "1Q6YxwMo8R7nND_Oh6QY90-HgGnsCnK2MJmyXtPxlJS0",
+  "title": "GTM Plan - An AI-powered meeting notes and action-item assistant for small businesses (n8n 20261213-145013)",
+  "pdf_path": "C:/Samir/Applied_AG_AI/code/capstone_crewai/output/n8n/20261213-145013_gtm_strategy_document.pdf",
+  "validation": {
+   "ok": true,
+   "missing_sections": [],
+   "evidence_ids_lost": [],
+   "unconverted_markdown_marks": 0,
+   "doc_chars": 28962
+  }
+ }
+}

@@ -54,6 +54,8 @@ def main() -> None:
     metrics_node = run_data.get("Run Metrics")
     wf = metrics_node[0]["data"]["main"][0][0]["json"] if metrics_node else {}
     run_id = wf.get("run_id", execution.get("startedAt", "unknown").replace(":", ""))
+    gdoc_node = run_data.get("Validate Google Doc")
+    gdoc = gdoc_node[0]["data"]["main"][0][0]["json"] if gdoc_node and gdoc_node[0].get("data") else {}
 
     summary = {
         "implementation": "n8n",
@@ -73,6 +75,7 @@ def main() -> None:
         "quality": wf.get("quality"),
         "steps": wf.get("steps"),
         "tools": tools,
+        "google_doc": gdoc or None,
     }
     path = OUT / f"{run_id}_metrics.json"
     path.write_text(json.dumps(summary, indent=1), encoding="utf-8")
@@ -85,6 +88,12 @@ def main() -> None:
               f"broken links {len(q['broken_links'])}")
     for name, t in tools.items():
         print(f"  {name}: {t['calls']} calls, {t['errors']} errors")
+    if gdoc:
+        v = gdoc.get("validation", {})
+        print(f"Google Doc: {gdoc.get('url')}\nPDF: {gdoc.get('pdf_path')} | validation "
+              + ("OK" if v.get("ok") else json.dumps(v)))
+    else:
+        print("Google Doc: not created (see error above)")
     print(f"metrics -> {path}")
     if summary["status"] != "success":
         sys.exit(1)
