@@ -36,3 +36,7 @@ db/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Research cache (search results and page snapshots)
+cache/
+flow_plot.html

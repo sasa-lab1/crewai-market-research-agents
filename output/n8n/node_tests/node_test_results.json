@@ -1,0 +1,65 @@
+[
+ {
+  "test": "Project Brief sets all run inputs",
+  "node": "Project Brief",
+  "status": "PASS",
+  "seconds": 10.3,
+  "detail": ""
+ },
+ {
+  "test": "Track Plan records latency and cost",
+  "node": "Track Plan",
+  "status": "PASS",
+  "seconds": 12.5,
+  "detail": ""
+ },
+ {
+  "test": "Track Plan enforces the budget cap",
+  "node": "Track Plan",
+  "status": "PASS",
+  "seconds": 12.6,
+  "detail": ""
+ },
+ {
+  "test": "Parse Evidence parses fenced JSON",
+  "node": "Parse Evidence",
+  "status": "PASS",
+  "seconds": 12.6,
+  "detail": ""
+ },
+ {
+  "test": "MCP check_links flags the broken link",
+  "node": "MCP check_links",
+  "status": "PASS",
+  "seconds": 13.7,
+  "detail": ""
+ },
+ {
+  "test": "Quality Report matches golden KPIs",
+  "node": "Quality Report",
+  "status": "PASS",
+  "seconds": 13.1,
+  "detail": ""
+ },
+ {
+  "test": "Run Metrics summarises all steps",
+  "node": "Run Metrics",
+  "status": "PASS",
+  "seconds": 13.7,
+  "detail": ""
+ },
+ {
+  "test": "Document to File converts the document",
+  "node": "Document to File",
+  "status": "PASS",
+  "seconds": 13.9,
+  "detail": ""
+ },
+ {
+  "test": "Save Markdown writes the file",
+  "node": "Save Markdown",
+  "status": "PASS",
+  "seconds": 12.6,
+  "detail": ""
+ }
+]

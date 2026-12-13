@@ -1,0 +1,137 @@
+{
+  "evidence": [
+    {
+      "id": "E1",
+      "question": "Q1",
+      "claim": "I cannot verify numeric TAM / SAM / SOM values without querying market reports and government data. To estimate TAM/SAM/SOM for an AI meeting‑assistant aimed at US SMBs you should: (1) pull counts of US businesses by employee size from US Census / SBA (to define number of SMBs and addressable SMB segments); (2) obtain market sizing and growth rates for collaboration/meeting AI and SMB productivity SaaS from analyst reports (Gartner, Forrester, IDC) and aggregators (Statista, PitchBook); (3) triangulate with public SaaS filings and investor decks (e.g., Zoom, Microsoft productivity disclosures, public transcription/AI incumbents) to derive plausible ARPA and adoption curves; (4) compute TAM = #addressable orgs * ARPA, SAM = subset by vertical/size you can serve, SOM = near‑term share given go‑to‑market assumptions. Recommended data points to collect: counts of US firms by size (0–9, 10–49, 50–249), SaaS penetration rates by size, meeting‑assistant adoption rates, expected ARPA (per‑seat or per‑org), and short‑term CAGR for the category.",
+      "source_title": "Recommended sources: US Census Business Dynamics / SBA business counts (primary); Gartner/Forrester/IDC market reports (top‑tier); Statista / PitchBook (secondary/aggregator); public SaaS filings and investor decks (primary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No live queries were run. Please retrieve: (a) latest US Census / SBA table of employer firms by employee size; (b) one or two analyst market size/growth reports for meeting assistants or collaboration AI; (c) price/ARR data from public SaaS companies or benchmarks. Use these to calculate TAM/SAM/SOM via formulas above."
+    },
+    {
+      "id": "E2",
+      "question": "Q2",
+      "claim": "I cannot verify current SMB meeting frequency/length or precise demand signal without pulling platform usage reports and primary SMB survey data. To quantify demand: obtain platform usage reports (Zoom, Microsoft Teams, Google Workspace transparency reports) for meeting counts and minutes by company size; combine with SBA business counts to estimate meeting volume per SMB segment; run a short SMB survey (n=~200–500) asking meetings/week, % of meetings needing notes/action items, and openness to automated notes to estimate adoption rate. Primary/secondary sources to collect include Zoom and Microsoft published usage statistics, academic studies on remote work/meetings, and any SMB telework reports from trade associations.",
+      "source_title": "Recommended sources: Zoom usage reports; Microsoft/Teams usage reports; Google Workspace / Meet usage summaries; SBA / US Census business counts; academic and industry studies on meetings/remote work (top‑tier journals, trade groups)",
+      "url": "",
+      "source_tier": "top-tier",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No live lookups performed. Suggested deliverables: (1) table of meetings/month by firm size; (2) projected monthly audio minutes per account; (3) estimated conversion funnel from 'SMBs that have meetings' -> 'SMBs that would adopt automated notes' based on survey or historical adoption of adjacent collaboration tools."
+    },
+    {
+      "id": "E3",
+      "question": "Q3",
+      "claim": "I cannot assert validated target segments or willingness‑to‑pay without primary interviews and CRM/lead analysis. Recommended approach: conduct 10–15 structured interviews across prioritized SMB segments (e.g., 1–10 employees, 10–50, 50–250) and verticals (professional services, SaaS/tech, local retail/healthcare/legal). Supplement with review‑site analysis (G2, Capterra) and social listening (LinkedIn groups, Reddit) to surface common pain points (time lost on notes, missed action items, poor accountability), purchase triggers (process audits, growth inflection, compliance needs), and WTP signals (quoted prices, preference for per‑seat vs per‑usage). Build 3 buyer personas (Operations/Office Manager, Head of Sales/Account Exec, Founder/CEO) and validate via interviews.",
+      "source_title": "Recommended sources: Primary interviews with SMB decisionmakers (primary); G2/Capterra reviews (secondary); LinkedIn/Reddit forums (secondary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No primary research was executed here. To complete: prepare interview guide, recruit 10–15 participants across segments, capture pains, purchase process, budget authority, and pricing sensitivity. Use review‑site quotes to triangulate."
+    },
+    {
+      "id": "E4",
+      "question": "Q4",
+      "claim": "I cannot produce a fully verified competitive market‑share map without querying G2/Capterra, Crunchbase, and app marketplaces. Recommended mapping: (a) direct competitors — Otter.ai, Fireflies.ai, Fathom, Grain, Avoma, Sembly, MeetGeek, Airgram, Hugo; (b) indirect competitors — conferencing platforms with built‑in transcription/notes (Zoom, Microsoft Teams, Google Meet), meeting/task management tools (Fellow.app, Notion, Asana integrations), and workflow glue (Zapier). For market‑share signals collect G2 category rankings, Crunchbase funding and estimated ARR signals, marketplace install counts, and public company disclosures for incumbents.",
+      "source_title": "Recommended sources: G2 / Capterra category pages (secondary); Zoom/Teams/Google Workspace app marketplaces (primary); Crunchbase / PitchBook for funding and company signals (secondary); competitor product pages (primary)",
+      "url": "",
+      "source_tier": "top-tier",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No live scraping performed. Next steps: compile a matrix of competitors, capture funding, estimated users/ARR where available, and G2/Capterra ranking/market presence to estimate competitive intensity and top incumbents."
+    },
+    {
+      "id": "E5",
+      "question": "Q5",
+      "claim": "I cannot deliver a validated feature parity/differentiation matrix without reviewing each competitor's product pages and docs. Recommended core feature checklist to audit across competitors: meeting recording/import, automated transcription, summarization (short & long form), action‑item extraction with assignees/due dates, speaker diarization/ID, sentiment/highlights, searchable transcripts, integrations (Calendar, Zoom, Teams, Slack, task tools), export formats, security features (encryption, SOC2), API/SDK, browser extension, and mobile apps. Source the information from competitor docs, developer APIs, and demo videos, then create a feature matrix showing presence/quality and positioning statements.",
+      "source_title": "Recommended sources: Competitor product pages and docs (primary); demo videos and knowledge bases (primary); user reviews for feature perception (G2/Capterra)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No product pages were inspected. Action: create a template, assign each competitor, and capture evidence URLs/screenshots per feature to build the matrix."
+    },
+    {
+      "id": "E6",
+      "question": "Q6",
+      "claim": "I cannot report competitor pricing specifics or market pricing averages without visiting current pricing pages and archived captures. Recommended pricing research: gather published pricing pages for each competitor (identify free tier limits, per‑seat monthly/yearly prices, usage‑based transcription/minute pricing, enterprise/seat discounts, add‑ons like advanced AI or storage), and use Wayback where pricing is gated. Also collect user comments on perceived price/value from reviews and any published case studies noting ARPA. Typical monetization models to investigate: freemium with per‑seat paid tiers, usage‑based (minutes/transcripts), enterprise seat licensing, and marketplace revenue shares.",
+      "source_title": "Recommended sources: Competitor pricing pages (primary); Wayback Machine for historical pricing (secondary); user reviews/case studies (secondary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No live pricing lookups were done. Please collect pricing pages for shortlisted competitors and capture plan details and limits to inform an SMB pricing strategy (e.g., per‑seat vs usage, free tier feature set)."
+    },
+    {
+      "id": "E7",
+      "question": "Q7",
+      "claim": "I cannot definitively identify which messaging variants most resonate with SMB buyers without A/B test or primary interview data. Recommended approach: conduct message testing and review competitor homepages and top review quotes to identify prevailing value propositions (e.g., 'save X hours/week', 'ensure accountability', 'compliance-ready transcripts'). Use review‑site sentiment extraction to surface language customers use. Hypothesis to validate via testing: propositions emphasizing time saved for individual contributors + accountability for teams will perform best with SMB buyers.",
+      "source_title": "Recommended sources: Competitor marketing homepages and taglines (primary); G2/Capterra top customer quotes (secondary); A/B test case studies from marketing teams (secondary/primary)",
+      "url": "",
+      "source_tier": "top-tier",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No messaging analytics or A/B tests were run. To proceed: extract top 20 homepage headlines from competitors, run 3–4 variants in lightweight ad or landing experiments with SMB audiences, and run 10–15 validation interviews."
+    },
+    {
+      "id": "E8",
+      "question": "Q8",
+      "claim": "I cannot produce verified CAC/channel performance numbers without competitor case studies or internal analytics. Recommended research: audit competitor acquisition channels (SEO/content, paid search/social, marketplaces, integrations, partnerships, inside sales) via (a) competitor site traffic/SEO tools (Ahrefs/SEMrush) to estimate organic performance; (b) ad libraries (Meta, Google Ads transparency) to see paid creative; (c) marketplace listings and partner programs to measure installs; (d) job ads for GTM hires indicating motions (BDR, channel managers). Benchmark CAC/conversion using SaaS GTM reports (OpenView, For Entrepreneurs) after estimating channel mix.",
+      "source_title": "Recommended sources: SEO/traffic tools (Ahrefs/SEMrush) (secondary); competitors' ad libraries and marketplace listings (primary); OpenView and SaaS GTM benchmarks (secondary)",
+      "url": "",
+      "source_tier": "secondary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No channel audits performed. Next steps: run competitive SEO and ad audits, enumerate marketplace placements, and assemble a channel‑level CAC model using benchmark conversion rates from SaaS reports."
+    },
+    {
+      "id": "E9",
+      "question": "Q9",
+      "claim": "I cannot confirm adoption‑driving technical requirements without integration adoption data, but recommended priority integrations and capabilities for SMB adoption are: calendar and conferencing (Zoom, Microsoft Teams, Google Meet), messaging (Slack), task/project tools (Asana, Trello, ClickUp), automation platforms (Zapier), and export/KB tools (Notion, Confluence). Technical capabilities to prioritize: robust APIs, browser extension for in‑meeting capture, mobile apps, lightweight installers, OAuth support, SOC2 readiness, and clear privacy/consent flows. Verify via partner program docs and API developer guides for each target integration.",
+      "source_title": "Recommended sources: Zoom/Teams/Google/Slack app marketplace and API docs (primary); integration usage data from app marketplaces (primary/secondary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No API or marketplace docs were inspected. Action: capture API capabilities, webhook support, and marketplace installation counts for each integration to prioritize build order and identify certification/workflow requirements."
+    },
+    {
+      "id": "E10",
+      "question": "Q10",
+      "claim": "I cannot provide court‑binding legal advice or fully verified legal summaries here. Key regulatory & privacy areas to research (and recommended primary sources): (a) US state wiretapping/recording consent laws — consult the consolidated state statutes and a legal summary (e.g., state government websites, law firm guidance) to determine one‑party vs two‑party consent states; (b) HIPAA applicability — consult HHS guidance to determine when meeting transcripts containing PHI trigger HIPAA; (c) compliance expectations — SOC 2, ISO 27001, and strong encryption are typical buyer requirements; (d) FTC and consumer privacy guidance for data handling. Engage counsel to draft consent flows, data retention policies, and customer‑facing terms.",
+      "source_title": "Recommended sources: State statutes (primary); HHS / OCR guidance on HIPAA (primary); SOC2/ISO27001 standards and compliance providers (primary); FTC privacy guidance (primary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No statute or regulatory texts were retrieved. Next steps: compile a table of state recording consent laws, obtain HIPAA/PHI guidance relevant to transcription storage/processing, and map compliance controls needed for SMB customers in regulated verticals."
+    },
+    {
+      "id": "E11",
+      "question": "Q11",
+      "claim": "I cannot supply verified CAC, LTV, churn benchmarks without access to industry benchmark reports or competitor financials. Recommended sources to derive unit‑economics benchmarks: OpenView/SaaS Capital/KeyBanc SaaS reports, public SaaS filings, and investor decks for comparable productivity tools. Key metrics to collect: CAC by channel, trial->paid conversion, ARPA, gross margin, logo churn and net dollar retention for SMB plans, payback period on CAC. Use these benchmarks to model LTV = ARPA * (1 / churn) * gross margin and compute payback months = CAC / (monthly gross margin contribution).",
+      "source_title": "Recommended sources: OpenView and SaaS Capital benchmark reports (secondary/top‑tier); public SaaS company filings and investor presentations (primary)",
+      "url": "",
+      "source_tier": "top-tier",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No benchmark reports were accessed. Action: pull the latest OpenView/SaaS Capital benchmarks for SMB‑targeted SaaS and extract median CAC, ARR per account, churn, and payback to seed your financial model."
+    },
+    {
+      "id": "E12",
+      "question": "Q12",
+      "claim": "I cannot confirm partner economics or exact revenue‑share terms without reviewing partner program pages and partner agreements. Recommended partner channels to evaluate: conferencing platform marketplaces (Zoom App Marketplace, Microsoft AppSource), Slack / Google Workspace marketplaces, MSP/VAR reseller channels for SMBs, CCaaS vendors, and ISV integrations. For each, collect partner program tiers, revenue share or listing fees, co‑sell/co‑market motions, onboarding requirements, and typical implementation effort. Case studies from existing integrations will inform conversion and lead quality expectations.",
+      "source_title": "Recommended sources: Zoom, Microsoft, Slack, Google partner program and marketplace pages (primary); case studies and partner program terms (primary/secondary)",
+      "url": "",
+      "source_tier": "primary",
+      "retrieved_at": "2026-12-13",
+      "verified": false,
+      "notes": "No partner program pages were inspected. Next steps: compile partner program T&Cs for each marketplace, capture revenue share or referral fee structures, and interview 2–3 MSPs/VARs to estimate integration/implementation effort and time to first revenue."
+    }
+  ],
+  "unanswered_questions": []
+}

@@ -1,0 +1,92 @@
+{
+ "implementation": "n8n",
+ "run_id": "20261212-224007",
+ "status": "success",
+ "error": null,
+ "started_at": "2026-12-13T03:40:07.769Z",
+ "stopped_at": "2026-12-13T03:50:41.911Z",
+ "latency_min": 10.57,
+ "model_calls": 8,
+ "total_tokens": 97140,
+ "prompt_tokens": 65792,
+ "completion_tokens": 31348,
+ "total_cost_usd": 0.0791,
+ "in_workflow_estimate_usd": 0.0453,
+ "budget_cap_usd": 1,
+ "quality": {
+  "questions": 12,
+  "questions_answered_with_sources": 11,
+  "coverage_pct": 91.7,
+  "evidence_items": 21,
+  "verified_with_working_link": 20,
+  "primary_or_top_tier_pct": 100,
+  "links_checked": 9,
+  "broken_links": [],
+  "unverified_ids": [
+   "E1"
+  ]
+ },
+ "steps": [
+  {
+   "step": "plan",
+   "seconds": 20.3,
+   "est_prompt_tokens": 810,
+   "est_completion_tokens": 1780,
+   "est_cost_usd": 0.0038
+  },
+  {
+   "step": "research",
+   "seconds": 497.1,
+   "est_prompt_tokens": 2530,
+   "est_completion_tokens": 3697,
+   "est_cost_usd": 0.008
+  },
+  {
+   "step": "analyze",
+   "seconds": 38,
+   "est_prompt_tokens": 4281,
+   "est_completion_tokens": 3913,
+   "est_cost_usd": 0.0089
+  },
+  {
+   "step": "strategize",
+   "seconds": 32.7,
+   "est_prompt_tokens": 4663,
+   "est_completion_tokens": 4071,
+   "est_cost_usd": 0.0093
+  },
+  {
+   "step": "document",
+   "seconds": 46,
+   "est_prompt_tokens": 14045,
+   "est_completion_tokens": 5888,
+   "est_cost_usd": 0.0153
+  }
+ ],
+ "tools": {
+  "serpapi_search": {
+   "calls": 37,
+   "errors": 37,
+   "error_samples": [
+    "Authorization failed - please check your credentials",
+    "Authorization failed - please check your credentials",
+    "Authorization failed - please check your credentials"
+   ]
+  },
+  "MCP Research Tools": {
+   "calls": 20,
+   "errors": 0,
+   "error_samples": []
+  },
+  "MCP fetch_page": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  },
+  "MCP check_links (Docs)": {
+   "calls": 0,
+   "errors": 0,
+   "error_samples": []
+  }
+ }
+}

@@ -1,0 +1,845 @@
+{
+  "id": "GtmResearchFlow1",
+  "name": "GTM Multi-Agent Research and Planning",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "id": "4c9ea5ed-a3b7-5abc-89dd-049c8aad8a1f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "product",
+              "type": "string",
+              "value": "An AI-powered meeting notes and action-item assistant for small businesses"
+            },
+            {
+              "id": "a2",
+              "name": "market",
+              "type": "string",
+              "value": "United States SMB productivity software"
+            },
+            {
+              "id": "a3",
+              "name": "brief",
+              "type": "string",
+              "value": "We are launching a low-cost AI meeting assistant that records, transcribes and summarises meetings and pushes action items to common task tools. We need to understand the competitive landscape and pricing, and draft a GTM plan for launch."
+            },
+            {
+              "id": "a4",
+              "name": "run_id",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyyMMdd-HHmmss') }}"
+            },
+            {
+              "id": "a5",
+              "name": "started_ms",
+              "type": "number",
+              "value": "={{ Date.now() }}"
+            },
+            {
+              "id": "a6",
+              "name": "max_cost_usd",
+              "type": "number",
+              "value": 1.0
+            },
+            {
+              "id": "a7",
+              "name": "price_in_per_1m",
+              "type": "number",
+              "value": 0.25
+            },
+            {
+              "id": "a8",
+              "name": "price_out_per_1m",
+              "type": "number",
+              "value": 2.0
+            },
+            {
+              "id": "a9",
+              "name": "output_dir",
+              "type": "string",
+              "value": "C:/Samir/Applied_AG_AI/code/capstone_crewai/output/n8n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Project Brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "id": "7655dba8-c214-5e42-a438-1b382a26f900"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Read the project brief and produce a research plan.\nProduct: {{ $('Project Brief').first().json.product }} Market / region: {{ $('Project Brief').first().json.market }} Brief: {{ $('Project Brief').first().json.brief }} Today's date: {{ $now.toISODate() }}\nBreak the brief into 8-12 specific research questions covering: market size and growth, target customer segments, key competitors, competitor pricing, competitor positioning and features, channels used in this market, and regulatory or adoption barriers. For each question, say what kind of source would best answer it.\n\nExpected output:\nA markdown research plan with a numbered list of research questions, each written as \"Q1:\", \"Q2:\", ... with its purpose and the preferred source type, plus a short list of the 4-6 competitors to investigate.",
+        "options": {
+          "systemMessage": "=You are Head Planner - GTM Program Orchestrator and Documenter.\n\nYou are a seasoned product marketing director who has led dozens of product launches. You know that a strong GTM plan starts with the right questions, so you break every brief into specific, answerable research questions before any work begins. At the end, you are the editor-in-chief: you assemble the team's findings into a consistent document, check that every claim carries an evidence ID, and flag anything that is uncited or contradictory.\n\nYour goal: Turn the project brief for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market into a clear research plan, coordinate the specialist agents' work, and compile their outputs into one structured, well-cited go-to-market strategy document.",
+          "maxIterations": 5
+        }
+      },
+      "name": "Head Planner - Plan",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        300
+      ],
+      "id": "e7f1b429-c78f-52a9-963e-dd9bf6f26e15",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step metrics. Token counts are ESTIMATES (chars / 4) of the main prompt and answer;\n// they exclude tool results and reasoning tokens. Exact counts are in each model call's\n// execution log.\nconst STEP = 'plan';\nconst brief = $('Project Brief').first().json;\nconst text = $json.output ?? '';\nconst prev = [];\nlet spent = 0;\nfor (const n of prev) spent += $(n).first().json.est_cost_usd;\nconst inputChars = 3000 + [$('Project Brief').first().json.brief].reduce((s, t) => s + String(t ?? '').length, 0);\nconst estPrompt = Math.round(inputChars / 4);\nconst estCompletion = Math.round(text.length / 4);\nconst cost = estPrompt / 1e6 * brief.price_in_per_1m + estCompletion / 1e6 * brief.price_out_per_1m;\nconst lastTs = prev.length ? $(prev[prev.length - 1]).first().json.finished_ms : brief.started_ms;\nconst now = Date.now();\nif (spent + cost > brief.max_cost_usd) {\n  throw new Error(`Budget cap $${brief.max_cost_usd} exceeded after step ${STEP}`);\n}\nreturn [{ json: {\n  step: STEP, text, finished_ms: now, seconds: Math.round((now - lastTs) / 100) / 10,\n  est_prompt_tokens: estPrompt, est_completion_tokens: estCompletion,\n  est_cost_usd: cost, total_est_cost_usd: spent + cost,\n} }];"
+      },
+      "name": "Track Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "c204d59c-f911-5fb1-ac96-f46a58367838"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Answer each research question in this plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market. Today's date: {{ $now.toISODate() }}.\nRESEARCH PLAN: {{ $('Track Plan').first().json.text }}\nMethod: use serpapi_search to find sources, then fetch_page to read the most relevant ones (official pricing and product pages, filings, official statistics, top-tier publications). Use the source's real URL. Before you finish, run check_links on all the URLs you cite and replace or drop any that are broken.\nRules: one evidence item per fact, each with a unique ID (E1, E2, ...). Never invent a URL. If a fact cannot be verified, set \"verified\" to false and explain in \"notes\". Aim for at least one verified evidence item per question. Keep each claim to one or two sentences.\n\nExpected output:\nOnly a JSON object, with no surrounding prose or code fences, in this shape: {\"evidence\": [{\"id\": \"E1\", \"question\": \"Q1\", \"claim\": \"...\", \"source_title\": \"...\", \"url\": \"https://...\", \"source_tier\": \"primary | top-tier | secondary\", \"retrieved_at\": \"YYYY-MM-DD\", \"verified\": true, \"notes\": \"...\"}], \"unanswered_questions\": [\"Q..\"]}",
+        "options": {
+          "systemMessage": "=You are Research Agent - Market and Competitor Desk Researcher.\n\nYou are a meticulous desk researcher with a background in market intelligence. You favour primary sources (company sites, pricing pages, filings, official statistics) and top-tier publications over blogs and aggregators. You never state a fact without a source, you give every finding a unique evidence ID (E1, E2, ...), and when you cannot verify something you say so plainly instead of guessing.\n\nYour goal: Answer every research question in the Head Planner's plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market with evidence from credible, preferably primary or top-tier sources, and record each finding with a citation in structured JSON.",
+          "maxIterations": 20
+        }
+      },
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "f26af285-950a-5ffb-b633-1bd4995c50d3",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step metrics. Token counts are ESTIMATES (chars / 4) of the main prompt and answer;\n// they exclude tool results and reasoning tokens. Exact counts are in each model call's\n// execution log.\nconst STEP = 'research';\nconst brief = $('Project Brief').first().json;\nconst text = $json.output ?? '';\nconst prev = [\"Track Plan\"];\nlet spent = 0;\nfor (const n of prev) spent += $(n).first().json.est_cost_usd;\nconst inputChars = 3000 + [$('Track Plan').first().json.text].reduce((s, t) => s + String(t ?? '').length, 0);\nconst estPrompt = Math.round(inputChars / 4);\nconst estCompletion = Math.round(text.length / 4);\nconst cost = estPrompt / 1e6 * brief.price_in_per_1m + estCompletion / 1e6 * brief.price_out_per_1m;\nconst lastTs = prev.length ? $(prev[prev.length - 1]).first().json.finished_ms : brief.started_ms;\nconst now = Date.now();\nif (spent + cost > brief.max_cost_usd) {\n  throw new Error(`Budget cap $${brief.max_cost_usd} exceeded after step ${STEP}`);\n}\nreturn [{ json: {\n  step: STEP, text, finished_ms: now, seconds: Math.round((now - lastTs) / 100) / 10,\n  est_prompt_tokens: estPrompt, est_completion_tokens: estCompletion,\n  est_cost_usd: cost, total_est_cost_usd: spent + cost,\n} }];"
+      },
+      "name": "Track Research",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "910a1198-b199-5f17-890c-a7ea0cff7bb5"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the Research Agent's JSON (tolerates code fences) and collect URLs and question IDs.\nconst raw = $('Track Research').first().json.text;\nlet ev;\ntry {\n  const s = raw.replace(/```(json)?/g, '');\n  ev = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));\n} catch (e) {\n  ev = { evidence: [], unparsed_output: raw };\n}\nconst plan = $('Track Plan').first().json.text;\nconst questions = [...new Set((plan.match(/\\bQ(\\d+)\\b/g) || []).map(q => q.slice(1)))];\nconst urls = [...new Set((ev.evidence || []).map(e => e.url).filter(Boolean))];\nreturn [{ json: { evidence: ev, evidence_json: JSON.stringify(ev, null, 1), urls, questions } }];"
+      },
+      "name": "Parse Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "36e2ac2e-77eb-5142-ba9f-4850c821f0d0"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'check_links', arguments: { urls: $json.urls } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "MCP check_links",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "f85eb7c9-314d-5212-b086-573ea3f05633",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// KPIs: coverage, source quality, broken links (same rules as the CrewAI quality_check step).\nconst p = $('Parse Evidence').first().json;\nlet links = { broken: [], checked: 0 };\ntry { links = JSON.parse($json.result.content[0].text); } catch (e) {}\nconst broken = new Set(links.broken || []);\nconst ev = p.evidence.evidence || [];\nconst good = ev.filter(e => e.verified === true && e.url && !broken.has(e.url));\nconst answered = new Set(good.map(e => String(e.question || '').replace(/^Q/, '')));\nconst answeredCount = p.questions.filter(q => answered.has(q)).length;\nconst topTier = good.filter(e => ['primary', 'top-tier'].includes(e.source_tier)).length;\nconst quality = {\n  questions: p.questions.length,\n  questions_answered_with_sources: answeredCount,\n  coverage_pct: +(100 * answeredCount / Math.max(p.questions.length, 1)).toFixed(1),\n  evidence_items: ev.length,\n  verified_with_working_link: good.length,\n  primary_or_top_tier_pct: +(100 * topTier / Math.max(good.length, 1)).toFixed(1),\n  links_checked: links.checked || 0,\n  broken_links: [...broken],\n  unverified_ids: ev.filter(e => e.verified !== true).map(e => e.id),\n};\nreturn [{ json: { quality, evidence_json: p.evidence_json } }];"
+      },
+      "name": "Quality Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "fcc67147-eb3c-5b63-8d4c-7c35b75800bc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyse the research evidence for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market.\nEVIDENCE (JSON): {{ $('Quality Report').first().json.evidence_json }}\nProduce: (1) a competitor comparison table (features, target segment, positioning, strengths, weaknesses); (2) a pricing matrix (competitor, plans/tiers, price points, pricing model); (3) a SWOT for {{ $('Project Brief').first().json.product }}; (4) a 7P marketing-mix assessment. Cite evidence IDs (e.g. [E3]) for every fact, and mark inferences clearly as \"(inference)\". You may use fetch_page to re-check a cited pricing page if a detail is unclear.\n\nExpected output:\nA markdown document with the competitor table, pricing matrix, SWOT, and 7P analysis, followed by a \"Key insights\" list of 5-7 bullets and an \"Evidence gaps\" list.",
+        "options": {
+          "systemMessage": "=You are Analyst Agent - Competitive and Market Sense-Maker.\n\nYou are a strategy analyst trained at a consulting firm. You are good at spotting patterns, gaps and white space in messy research. You structure information into clear tables and frameworks, distinguish facts from inferences, and cite the evidence ID behind every claim. Where the evidence is thin you call it out rather than filling the gap with assumptions.\n\nYour goal: Turn the Research Agent's evidence for {{ $('Project Brief').first().json.product }} into insight: competitor comparison tables, a pricing matrix, and qualitative synthesis (SWOT and 4P/7P), with every point traced back to evidence IDs.",
+          "maxIterations": 10
+        }
+      },
+      "name": "Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "f27a9b4e-478b-5572-9b10-25c4f7791c74",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step metrics. Token counts are ESTIMATES (chars / 4) of the main prompt and answer;\n// they exclude tool results and reasoning tokens. Exact counts are in each model call's\n// execution log.\nconst STEP = 'analyze';\nconst brief = $('Project Brief').first().json;\nconst text = $json.output ?? '';\nconst prev = [\"Track Plan\", \"Track Research\"];\nlet spent = 0;\nfor (const n of prev) spent += $(n).first().json.est_cost_usd;\nconst inputChars = 3000 + [$('Quality Report').first().json.evidence_json].reduce((s, t) => s + String(t ?? '').length, 0);\nconst estPrompt = Math.round(inputChars / 4);\nconst estCompletion = Math.round(text.length / 4);\nconst cost = estPrompt / 1e6 * brief.price_in_per_1m + estCompletion / 1e6 * brief.price_out_per_1m;\nconst lastTs = prev.length ? $(prev[prev.length - 1]).first().json.finished_ms : brief.started_ms;\nconst now = Date.now();\nif (spent + cost > brief.max_cost_usd) {\n  throw new Error(`Budget cap $${brief.max_cost_usd} exceeded after step ${STEP}`);\n}\nreturn [{ json: {\n  step: STEP, text, finished_ms: now, seconds: Math.round((now - lastTs) / 100) / 10,\n  est_prompt_tokens: estPrompt, est_completion_tokens: estCompletion,\n  est_cost_usd: cost, total_est_cost_usd: spent + cost,\n} }];"
+      },
+      "name": "Track Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ],
+      "id": "658b860c-724c-5480-b2c7-4d7ccab11bbe"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Draft a go-to-market plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market.\nBRIEF: {{ $('Project Brief').first().json.brief }}\nANALYSIS: {{ $('Track Analysis').first().json.text }}\nInclude: 2-3 ideal customer profiles (ICPs); a value proposition; core messaging and a messaging matrix by ICP; prioritised channels with rationale; and a 90-day phased launch plan with goals, activities, and KPIs per phase. Reference evidence IDs wherever a choice depends on research. You may use serpapi_search for channel or launch benchmarks; cite any new source you use with its URL.\n\nExpected output:\nA markdown GTM plan with sections: ICPs, Value Proposition, Messaging, Channels, Launch Plan (phased), KPIs, and Risks and Mitigations.",
+        "options": {
+          "systemMessage": "=You are Strategy Agent - Go-to-Market Planner.\n\nYou are a growth-focused GTM strategist who has taken B2B and B2C products from zero to scale. You build plans that are clear, feasible with realistic budgets, and clearly differentiated from competitors. Every strategic choice you make is grounded in the analysis and references the evidence IDs that support it.\n\nYour goal: Use the analysis to draft a practical, differentiated GTM plan for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market: ideal customer profiles, value proposition, messaging, channels, and a phased launch plan with metrics.",
+          "maxIterations": 10
+        }
+      },
+      "name": "Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2420,
+        300
+      ],
+      "id": "ebfcbd5c-74be-5cd6-a6b3-3373ede26326",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step metrics. Token counts are ESTIMATES (chars / 4) of the main prompt and answer;\n// they exclude tool results and reasoning tokens. Exact counts are in each model call's\n// execution log.\nconst STEP = 'strategize';\nconst brief = $('Project Brief').first().json;\nconst text = $json.output ?? '';\nconst prev = [\"Track Plan\", \"Track Research\", \"Track Analysis\"];\nlet spent = 0;\nfor (const n of prev) spent += $(n).first().json.est_cost_usd;\nconst inputChars = 3000 + [$('Track Analysis').first().json.text].reduce((s, t) => s + String(t ?? '').length, 0);\nconst estPrompt = Math.round(inputChars / 4);\nconst estCompletion = Math.round(text.length / 4);\nconst cost = estPrompt / 1e6 * brief.price_in_per_1m + estCompletion / 1e6 * brief.price_out_per_1m;\nconst lastTs = prev.length ? $(prev[prev.length - 1]).first().json.finished_ms : brief.started_ms;\nconst now = Date.now();\nif (spent + cost > brief.max_cost_usd) {\n  throw new Error(`Budget cap $${brief.max_cost_usd} exceeded after step ${STEP}`);\n}\nreturn [{ json: {\n  step: STEP, text, finished_ms: now, seconds: Math.round((now - lastTs) / 100) / 10,\n  est_prompt_tokens: estPrompt, est_completion_tokens: estCompletion,\n  est_cost_usd: cost, total_est_cost_usd: spent + cost,\n} }];"
+      },
+      "name": "Track Strategy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ],
+      "id": "3222ebd5-5d6e-5eee-8c92-2b206a919345"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Compile the final GTM strategy document for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market. Today's date: {{ $now.toISODate() }}.\nRESEARCH PLAN: {{ $('Track Plan').first().json.text }}\nEVIDENCE (JSON): {{ $('Quality Report').first().json.evidence_json }}\nANALYSIS: {{ $('Track Analysis').first().json.text }}\nGTM PLAN: {{ $('Track Strategy').first().json.text }}\nAUTOMATED QUALITY REPORT (coverage and link checks): {{ JSON.stringify($('Quality Report').first().json.quality, null, 1) }}\nKeep the specialists' content; edit for consistency and clarity, don't rewrite it. Check that every factual claim carries an evidence ID and list any uncited claims in a \"Quality check\" section, together with the automated quality report. End with a references list built from the evidence items (ID, title, URL, retrieval date).\n\nExpected output:\nA complete markdown document with: Title, Executive Summary, Research Questions and Coverage, Market Overview, Competitor Analysis (tables), Pricing Matrix, SWOT and 7P, GTM Plan (ICPs, value proposition, messaging, channels, launch plan), Quality Check, and References.",
+        "options": {
+          "systemMessage": "=You are Head Planner - GTM Program Orchestrator and Documenter.\n\nYou are a seasoned product marketing director who has led dozens of product launches. You know that a strong GTM plan starts with the right questions, so you break every brief into specific, answerable research questions before any work begins. At the end, you are the editor-in-chief: you assemble the team's findings into a consistent document, check that every claim carries an evidence ID, and flag anything that is uncited or contradictory.\n\nYour goal: Turn the project brief for {{ $('Project Brief').first().json.product }} in the {{ $('Project Brief').first().json.market }} market into a clear research plan, coordinate the specialist agents' work, and compile their outputs into one structured, well-cited go-to-market strategy document.",
+          "maxIterations": 8
+        }
+      },
+      "name": "Head Planner - Document",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2860,
+        300
+      ],
+      "id": "00a503f2-0c9e-53dc-a4fb-f627df3fb1b7",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Step metrics. Token counts are ESTIMATES (chars / 4) of the main prompt and answer;\n// they exclude tool results and reasoning tokens. Exact counts are in each model call's\n// execution log.\nconst STEP = 'document';\nconst brief = $('Project Brief').first().json;\nconst text = $json.output ?? '';\nconst prev = [\"Track Plan\", \"Track Research\", \"Track Analysis\", \"Track Strategy\"];\nlet spent = 0;\nfor (const n of prev) spent += $(n).first().json.est_cost_usd;\nconst inputChars = 3000 + [$('Track Plan').first().json.text, $('Quality Report').first().json.evidence_json, $('Track Analysis').first().json.text, $('Track Strategy').first().json.text].reduce((s, t) => s + String(t ?? '').length, 0);\nconst estPrompt = Math.round(inputChars / 4);\nconst estCompletion = Math.round(text.length / 4);\nconst cost = estPrompt / 1e6 * brief.price_in_per_1m + estCompletion / 1e6 * brief.price_out_per_1m;\nconst lastTs = prev.length ? $(prev[prev.length - 1]).first().json.finished_ms : brief.started_ms;\nconst now = Date.now();\nif (spent + cost > brief.max_cost_usd) {\n  throw new Error(`Budget cap $${brief.max_cost_usd} exceeded after step ${STEP}`);\n}\nreturn [{ json: {\n  step: STEP, text, finished_ms: now, seconds: Math.round((now - lastTs) / 100) / 10,\n  est_prompt_tokens: estPrompt, est_completion_tokens: estCompletion,\n  est_cost_usd: cost, total_est_cost_usd: spent + cost,\n} }];"
+      },
+      "name": "Track Document",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        300
+      ],
+      "id": "940665ef-7575-5e6c-9ec2-fbbbcdc6c6d4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Run summary: latency, estimated cost vs budget, quality KPIs, and the final document.\nconst b = $('Project Brief').first().json;\nconst steps = ['Track Plan', 'Track Research', 'Track Analysis', 'Track Strategy', 'Track Document'].map(n => {\n  const j = $(n).first().json;\n  return { step: j.step, seconds: j.seconds, est_prompt_tokens: j.est_prompt_tokens,\n           est_completion_tokens: j.est_completion_tokens, est_cost_usd: +j.est_cost_usd.toFixed(4) };\n});\nconst doc = $('Track Document').first().json;\nreturn [{ json: {\n  run_id: b.run_id,\n  implementation: 'n8n',\n  inputs: { product: b.product, market: b.market, brief: b.brief },\n  latency_min: +((Date.now() - b.started_ms) / 60000).toFixed(2),\n  total_est_cost_usd: +doc.total_est_cost_usd.toFixed(4),\n  budget_cap_usd: b.max_cost_usd,\n  quality: $('Quality Report').first().json.quality,\n  steps,\n  document: doc.text,\n} }];"
+      },
+      "name": "Run Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        300
+      ],
+      "id": "f2edc770-1cea-53df-996c-44e8fe0652e3"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "document",
+        "options": {
+          "fileName": "={{ $json.run_id }}_gtm_strategy_document.md"
+        }
+      },
+      "name": "Document to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        180
+      ],
+      "id": "c9c213c4-186c-5d9a-8fa7-a2055dae555d"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Project Brief').first().json.output_dir }}/{{ $('Run Metrics').first().json.run_id }}_gtm_strategy_document.md",
+        "options": {}
+      },
+      "name": "Save Markdown",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        3740,
+        180
+      ],
+      "id": "3ca892a5-6251-55a6-b180-6c824fa588a3"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "driveId": "myDrive",
+        "folderId": "default",
+        "title": "=GTM Plan - {{ $json.inputs.product }} - {{ $json.run_id }}"
+      },
+      "name": "Create Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        420
+      ],
+      "id": "4cc446ae-2b7e-5281-81e2-462bd13e22da",
+      "disabled": true,
+      "notes": "Enable after adding a Google Docs OAuth2 credential.",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Run Metrics').first().json.document }}"
+            }
+          ]
+        }
+      },
+      "name": "Write GTM Plan to Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        420
+      ],
+      "id": "514536a4-5a42-5f6d-a574-f23cb491432a",
+      "disabled": true,
+      "notes": "Enable after adding a Google Docs OAuth2 credential.",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "text-embedding-3-small"
+        },
+        "modelFamily": "openai",
+        "options": {
+          "temperature": 1,
+          "maxRetries": 2,
+          "timeout": 300000
+        }
+      },
+      "name": "Microsoft Foundry Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        760
+      ],
+      "id": "6e3c9b2d-0dad-5d75-ae9e-d414b9442a9b",
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "FoundryCred00001",
+          "name": "Microsoft Foundry (GTM)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search Google through SerpAPI. Returns result titles, links, snippets and dates. Use specific queries; open promising results with fetch_page to read the source.",
+        "method": "GET",
+        "url": "https://serpapi.com/search.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google"
+            },
+            {
+              "name": "q",
+              "value": "={{ $fromAI('query', 'The Google search query', 'string') }}"
+            },
+            {
+              "name": "num",
+              "value": "8"
+            }
+          ]
+        },
+        "optimizeResponse": true,
+        "responseType": "json",
+        "dataField": "organic_results",
+        "fieldsToInclude": "selected",
+        "fields": "title,link,snippet,source,date",
+        "options": {}
+      },
+      "name": "serpapi_search",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        560
+      ],
+      "id": "f6730fa8-99d9-5a17-a3af-5980fb00f4bb",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "SerpApiCred00001",
+          "name": "SerpAPI key (query param)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://127.0.0.1:8000/mcp",
+        "serverTransport": "httpStreamable",
+        "include": "selected",
+        "includeTools": [
+          "fetch_page",
+          "check_links"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "name": "MCP Research Tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        560
+      ],
+      "id": "896fe2fe-1cc7-5b52-aafa-3cb4811d783c"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://127.0.0.1:8000/mcp",
+        "serverTransport": "httpStreamable",
+        "include": "selected",
+        "includeTools": [
+          "fetch_page"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "name": "MCP fetch_page",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        1980,
+        560
+      ],
+      "id": "6467dac9-0b0b-567a-904d-d0ecb35e3ab2"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://127.0.0.1:8000/mcp",
+        "serverTransport": "httpStreamable",
+        "include": "selected",
+        "includeTools": [
+          "check_links"
+        ],
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "name": "MCP check_links (Docs)",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        2860,
+        560
+      ],
+      "id": "4b797027-2600-5ee0-8240-e4082aed6162"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Project Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Brief": {
+      "main": [
+        [
+          {
+            "node": "Head Planner - Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Head Planner - Plan": {
+      "main": [
+        [
+          {
+            "node": "Track Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Plan": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Track Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Research": {
+      "main": [
+        [
+          {
+            "node": "Parse Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Evidence": {
+      "main": [
+        [
+          {
+            "node": "MCP check_links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP check_links": {
+      "main": [
+        [
+          {
+            "node": "Quality Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Report": {
+      "main": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Track Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Analysis": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Track Strategy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Strategy": {
+      "main": [
+        [
+          {
+            "node": "Head Planner - Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Head Planner - Document": {
+      "main": [
+        [
+          {
+            "node": "Track Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Document": {
+      "main": [
+        [
+          {
+            "node": "Run Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Metrics": {
+      "main": [
+        [
+          {
+            "node": "Document to File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document to File": {
+      "main": [
+        [
+          {
+            "node": "Save Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Write GTM Plan to Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft Foundry Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Head Planner - Plan",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Head Planner - Document",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "serpapi_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Strategy Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Research Tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP fetch_page": {
+      "ai_tool": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP check_links (Docs)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Head Planner - Document",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,19 @@
+```json
+{
+  "evidence": [
+    {"id": "E1", "question": "Q1", "claim": "Otter.ai offers a free Basic plan and paid Pro and Business tiers.",
+     "source_title": "Otter.ai pricing", "url": "https://otter.ai/pricing", "source_tier": "primary",
+     "retrieved_at": "2026-12-12", "verified": true, "notes": ""},
+    {"id": "E2", "question": "Q2", "claim": "Fireflies.ai publishes Free, Pro, Business and Enterprise plans.",
+     "source_title": "Fireflies.ai pricing", "url": "https://www.fireflies.ai/pricing", "source_tier": "primary",
+     "retrieved_at": "2026-12-12", "verified": true, "notes": ""},
+    {"id": "E3", "question": "Q3", "claim": "A deliberately broken link, used to test link checking.",
+     "source_title": "Missing page", "url": "https://example.com/this-page-does-not-exist", "source_tier": "secondary",
+     "retrieved_at": "2026-12-12", "verified": true, "notes": ""},
+    {"id": "E4", "question": "Q4", "claim": "Consent rules vary by state.",
+     "source_title": "", "url": "", "source_tier": "secondary",
+     "retrieved_at": "2026-12-12", "verified": false, "notes": "Could not verify without search."}
+  ],
+  "unanswered_questions": ["Q4"]
+}
+```

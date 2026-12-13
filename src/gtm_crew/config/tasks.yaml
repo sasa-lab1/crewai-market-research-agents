@@ -1,0 +1,121 @@
+# Each task runs as its own step in the Flow (flow.py). Earlier steps' results
+# reach later tasks through the {research_plan}, {evidence_json}, {analysis},
+# {gtm_plan} and {quality_report} placeholders.
+
+planning_task:
+  description: |
+    Read the project brief and produce a research plan.
+
+    Product: {product}
+    Market / region: {market}
+    Brief: {brief}
+    Today's date: {today}
+
+    Break the brief into 8-12 specific research questions covering: market size
+    and growth, target customer segments, key competitors, competitor pricing,
+    competitor positioning and features, channels used in this market, and
+    regulatory or adoption barriers. For each question, say what kind of
+    source would best answer it.
+  expected_output: >
+    A markdown research plan with a numbered list of research questions, each
+    written as "Q1:", "Q2:", ... with its purpose and the preferred source type,
+    plus a short list of the 4-6 competitors to investigate.
+  agent: head_planner
+
+research_task:
+  description: |
+    Answer each research question in this plan for {product} in the {market}
+    market. Today's date: {today}.
+
+    RESEARCH PLAN:
+    {research_plan}
+
+    Method: use serpapi_search to find sources, then fetch_page to read the
+    most relevant ones (official pricing and product pages, filings, official
+    statistics, top-tier publications). Use the source's real URL. Before you
+    finish, run check_links on all the URLs you cite and replace or drop any
+    that are broken.
+
+    Rules: one evidence item per fact, each with a unique ID (E1, E2, ...).
+    Never invent a URL. If a fact cannot be verified, set "verified" to false
+    and explain in "notes". Aim for at least one verified evidence item per
+    question. Keep each claim to one or two sentences.
+  expected_output: >
+    Only a JSON object, with no surrounding prose or code fences, in this shape:
+    {"evidence": [{"id": "E1", "question": "Q1", "claim": "...",
+    "source_title": "...", "url": "https://...",
+    "source_tier": "primary | top-tier | secondary",
+    "retrieved_at": "YYYY-MM-DD", "verified": true, "notes": "..."}],
+    "unanswered_questions": ["Q.."]}
+  agent: research_agent
+
+analysis_task:
+  description: |
+    Analyse the research evidence for {product} in the {market} market.
+
+    EVIDENCE (JSON):
+    {evidence_json}
+
+    Produce: (1) a competitor comparison table (features, target segment,
+    positioning, strengths, weaknesses); (2) a pricing matrix (competitor,
+    plans/tiers, price points, pricing model); (3) a SWOT for {product};
+    (4) a 7P marketing-mix assessment. Cite evidence IDs (e.g. [E3]) for every
+    fact, and mark inferences clearly as "(inference)". You may use fetch_page
+    to re-check a cited pricing page if a detail is unclear.
+  expected_output: >
+    A markdown document with the competitor table, pricing matrix, SWOT, and
+    7P analysis, followed by a "Key insights" list of 5-7 bullets and an
+    "Evidence gaps" list.
+  agent: analyst_agent
+
+strategy_task:
+  description: |
+    Draft a go-to-market plan for {product} in the {market} market.
+
+    BRIEF: {brief}
+
+    ANALYSIS:
+    {analysis}
+
+    Include: 2-3 ideal customer profiles (ICPs); a value proposition; core
+    messaging and a messaging matrix by ICP; prioritised channels with
+    rationale; and a 90-day phased launch plan with goals, activities, and KPIs
+    per phase. Reference evidence IDs wherever a choice depends on research.
+    You may use serpapi_search for channel or launch benchmarks; cite any new
+    source you use with its URL.
+  expected_output: >
+    A markdown GTM plan with sections: ICPs, Value Proposition, Messaging,
+    Channels, Launch Plan (phased), KPIs, and Risks and Mitigations.
+  agent: strategy_agent
+
+documentation_task:
+  description: |
+    Compile the final GTM strategy document for {product} in the {market}
+    market. Today's date: {today}.
+
+    RESEARCH PLAN:
+    {research_plan}
+
+    EVIDENCE (JSON):
+    {evidence_json}
+
+    ANALYSIS:
+    {analysis}
+
+    GTM PLAN:
+    {gtm_plan}
+
+    AUTOMATED QUALITY REPORT (coverage and link checks):
+    {quality_report}
+
+    Keep the specialists' content; edit for consistency and clarity, don't
+    rewrite it. Check that every factual claim carries an evidence ID and list
+    any uncited claims in a "Quality check" section, together with the
+    automated quality report. End with a references list built from the
+    evidence items (ID, title, URL, retrieval date).
+  expected_output: >
+    A complete markdown document with: Title, Executive Summary, Research
+    Questions and Coverage, Market Overview, Competitor Analysis (tables),
+    Pricing Matrix, SWOT and 7P, GTM Plan (ICPs, value proposition, messaging,
+    channels, launch plan), Quality Check, and References.
+  agent: head_planner
