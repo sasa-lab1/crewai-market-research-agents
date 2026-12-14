@@ -9,9 +9,56 @@ Google Docs with a PDF copy. The same agents run in two implementations so they 
 Both implementations use one shared **MCP research server** (`src/gtm_crew/mcp_server.py`) plus **SerpAPI**
 for web search, and the same Microsoft Foundry (Azure OpenAI) model deployment.
 
-**Contents:** [Architecture](#1-architecture) · [Setup and configuration](#2-setup-and-configuration) ·
-[Running](#3-running) · [Testing](#4-testing) · [Test runs](#5-test-runs) ·
-[Error resolutions](#6-error-resolutions) · [n8n vs CrewAI](#7-n8n-vs-crewai) · [Deliverables](#8-deliverables)
+**Contents:** [Quick start](#quick-start-for-reviewers) · [Architecture](#1-architecture) ·
+[Setup and configuration](#2-setup-and-configuration) · [Running](#3-running) · [Testing](#4-testing) ·
+[Test runs](#5-test-runs) · [Error resolutions](#6-error-resolutions) · [n8n vs CrewAI](#7-n8n-vs-crewai) ·
+[Deliverables](#8-deliverables)
+
+---
+
+## Quick start for reviewers
+
+No API keys are stored in this repository, so you use your own. The steps below are ordered by
+what they need. Steps 1–3 need **no keys at all**.
+
+**1. Install** (Python 3.10–3.13 and [uv](https://docs.astral.sh/uv/getting-started/installation/)):
+```bash
+git clone https://github.com/sasa-lab1/crewai-market-research-agents.git
+cd crewai-market-research-agents
+uv sync                      # exact versions from uv.lock, into .venv
+```
+Without uv: `python -m venv venv`, activate it, then `pip install -e . pytest`, and drop `uv run` below.
+
+**2. Run the free tests (no keys, no cost):**
+```bash
+uv run pytest                                              # 47 unit tests with mocked APIs, ~20 s
+uv run python tests/check_crewai_run.py output/20261213-122634   # 16 checks on a saved CrewAI run
+uv run python tests/reproducibility.py                     # fact consistency across the saved runs
+```
+For the MCP tools, start the server in one terminal (`uv run python -m gtm_crew.mcp_server`) and run
+`bash tests/mcp_curl_tests.sh` in another (Git Bash on Windows). All 8 checks pass without a SerpAPI key:
+`web_search` then returns a clear missing-key error.
+
+**3. Look at saved results:** `output/<run_id>/` holds every agent's output, `run.log` and `metrics.json`
+for each CrewAI run; `output/n8n/` holds the n8n runs. Each `05_gtm_strategy_document.pdf` is the final document.
+
+**4. Run the agents end to end (needs keys):**
+1. Copy `.env.example` to `.env`, and fill in:
+   - an Azure OpenAI / Microsoft Foundry chat deployment (`AZURE_*`). This project used gpt-5-mini; with another
+     model, set `LLM_CONTEXT_WINDOW` to its context window (for example 128000 for gpt-4o-mini) and the prices;
+   - a SerpAPI key. The free plan (250 searches a month) is enough: a run uses at most
+     `SERPAPI_MAX_SEARCHES_PER_RUN` searches (default 25).
+2. Check the model connection: `uv run python test_foundry_connection.py`
+3. Start the MCP server (`uv run python -m gtm_crew.mcp_server`) and leave it running.
+4. In another terminal: `uv run python -m gtm_crew.main` (about 5–6 minutes, about $0.16 with gpt-5-mini),
+   then `uv run python tests/check_crewai_run.py`. Or try the chatbot: `uv run crewai chat`.
+
+Google Docs export is optional: without a Google sign-in the run skips it and still writes the markdown
+document. To turn it on, follow [2.4](#24-google-docs-export-one-time). For n8n, see [2.5](#25-n8n).
+
+If a step fails, [section 6](#6-error-resolutions) lists every error met during testing and its fix.
+For example, an Azure `jailbreak` content-filter error on web pages is a false positive; see the
+*Azure content filter* note in [2.3](#23-environment-variables).
 
 ---
 
@@ -122,7 +169,7 @@ CrewAI uses the `drive.file` scope: it can only see files it created. n8n does t
 | Concern | How it is handled |
 |---|---|
 | Logging | `output/<run_id>/run.log`: each step's start and end, duration, tokens, cost, retries, quality KPIs |
-| Retries | Flow steps: 2 attempts with exponential backoff (content-filter blocks are not retried). SerpAPI: 4 attempts on 429/5xx. Pages: 2 quick attempts. Google API: 4 attempts. n8n nodes: 3 tries |
+| Retries | Flow steps: 2 attempts with exponential backoff (a content-filter block is retried once too, since a new research attempt reads different pages). SerpAPI: 4 attempts on 429/5xx. Pages: 2 quick attempts. Google API: 4 attempts. n8n nodes: 3 tries |
 | Research without evidence | If the Research Agent returns no usable evidence, the step is retried once, then the run stops, rather than building a strategy on no evidence |
 | Latency and cost | Per-step seconds, prompt and completion tokens, and USD cost in `metrics.json`. Prices are set in `.env` |
 | Budget cap | `MAX_COST_USD` (default $1.00); a step that would start over the cap raises `BudgetExceeded` |
@@ -162,7 +209,8 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt in
 ### 2.2 Python project (CrewAI and the MCP server)
 
 ```bash
-git clone <repo> && cd capstone_crewai
+git clone https://github.com/sasa-lab1/crewai-market-research-agents.git
+cd crewai-market-research-agents
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -e .                  # or: pip install -r requirements.txt
@@ -197,8 +245,10 @@ Copy `.env.example` to `.env` and fill in the values.
 `.env` and `credentials/` are git-ignored.
 
 > **Azure content filter:** if a step fails with a `jailbreak` or `indirect_attack` content-filter error,
-> it is a false positive triggered by web page text. In Foundry, attach a content filter to the deployment
-> that sets Prompt Shields to *annotate only*.
+> it is a false positive triggered by web page text. In the new Foundry portal, create a guardrail
+> (*Guardrails → Create guardrail*), set the **Jailbreak** control's action to **Annotate**, and assign the
+> guardrail to your deployment. In the classic portal, attach a content filter that sets Prompt Shields to
+> *annotate only*.
 
 ### 2.4 Google Docs export (one-time)
 
@@ -266,7 +316,7 @@ The brief asks for each component to be tested on its own. Each component has a 
 
 | Component | Test | What it checks |
 |---|---|---|
-| Unit tests (mocked) | `python -m pytest` (44 tests, ~7 s, free) | SerpAPI, MCP and Google Docs with **mocked** HTTP and APIs: result parsing, caching, retries and give-up rules, error reporting, link classification, MCP tool registration and calls, Doc upload, PDF export and post-write validation, the quality-KPI formula (golden values), research retry, budget cap |
+| Unit tests (mocked) | `python -m pytest` (47 tests, ~20 s, free) | SerpAPI, MCP and Google Docs with **mocked** HTTP and APIs: result parsing, caching, retries and give-up rules, error reporting, link classification, MCP tool registration and calls, Doc upload, PDF export and post-write validation, the quality-KPI formula (golden values), research retry, budget cap |
 | MCP tools | `bash tests/mcp_curl_tests.sh` | Each tool with **curl** over JSON-RPC: handshake, tool list, live page, 404, DNS failure, broken-link detection and de-duplication, search, unknown tool |
 | n8n nodes | `python n8n/test_nodes.py` (`--no-llm` for the free ones; a name filter runs one test) | Each node on its own, the command-line equivalent of **Execute step**: upstream nodes are replaced by fixture data (`tests/fixtures/`), downstream nodes are removed, and the node's output is checked |
 | CrewAI tasks | `python -m gtm_crew.main`, then `python tests/check_crewai_run.py [output/<run_id>]` | A full run, then 16 checks on every task's output, the export, and the KPIs |
@@ -284,11 +334,11 @@ The brief asks for each component to be tested on its own. Each component has a 
 
 ## 5. Test runs
 
-### 5.0 Unit tests with mocks: 44/44 passed (13 Dec 2026)
+### 5.0 Unit tests with mocks: 47/47 passed (14 Dec 2026)
 
 | File | Tests | Covers |
 |---|---|---|
-| `tests/test_research_tools.py` | 14 | SerpAPI search (parsing, cache, news engine, missing key, retry on 429/503, give up after 4 tries, no retry on 401), the CrewAI SerpAPI tool, `fetch_page` (text extraction, truncation, 404, network error, snapshot cache), `check_links` (404, HEAD→GET fallback, bot blocks, timeouts, de-duplication) |
+| `tests/test_research_tools.py` | 17 | SerpAPI search (parsing, cache, news engine, missing key, retry on 429/503, give up after 4 tries, no retry on 401 or on an exhausted quota, API key never in errors or logs), the per-run search budget, the CrewAI SerpAPI tool, `fetch_page` (text extraction, truncation, 404, network error, snapshot cache), `check_links` (404, HEAD→GET fallback, bot blocks, timeouts, de-duplication) |
 | `tests/test_mcp_server.py` | 5 | The three MCP tools are registered with the right schemas; each tool call reaches the right function; unknown tools are rejected |
 | `tests/test_gdocs.py` | 9 | Upload as a Google Doc (multipart body, conversion, folder), PDF saved, post-write validation (missing sections, lost evidence IDs, unconverted markdown), retries on Google 429/503, sign-in detection |
 | `tests/test_flow_logic.py` | 9 | JSON parsing with fences or prose, quality KPIs against golden values, the `Q1 (label)` regression, research retry then stop, budget cap |
@@ -434,7 +484,7 @@ topics. Results are written to `output/reproducibility.json`.
 | Symptom | Cause | Resolution |
 |---|---|---|
 | Azure: `Unsupported parameter: 'stop'` | gpt-5-mini rejects `stop`, and CrewAI only drops it for model names containing gpt-5 | `additional_drop_params=["stop"]` in `llm.py` |
-| Azure content filter blocks a step (`jailbreak` / `indirect_attack`) | Prompt Shields flag instructions inside fetched web pages | Not retried (the result would be the same); clear error message; set Prompt Shields to annotate-only on the deployment |
+| Azure content filter blocks a step (`jailbreak` / `indirect_attack`) | Prompt Shields flag instructions inside fetched web pages | Retried once (a new attempt reads different pages), then the run stops with a clear error message; set the Jailbreak guardrail control (Prompt Shields) to Annotate on the deployment |
 | Agent tool calls timing out on slow sites | Page fetch retries exceeded the agent's 60 s tool timeout | Page fetch: 15 s timeout, 2 quick attempts |
 | Live links reported as broken | Some sites reject `HEAD` (403/405) or block bots | Fall back to `GET`; count 401/403/429 as reachable |
 | n8n node tests used live data instead of fixtures | `n8n execute` ignores pinned data | The test harness replaces upstream nodes with code nodes that return the fixtures |
@@ -458,7 +508,7 @@ topics. Results are written to `output/reproducibility.json`.
 | Broken links | 0 | 0 |
 | Google Doc + PDF | Exported and validated | Exported and validated in run 20261213-145013 |
 | Reliability so far | After all fixes: 1 of 1 run complete. Before the fixes, 2 of 3 runs had research problems (errors 4, 5) | After the fixes: 2 of 3 runs completed every agent step. One of those stopped at the Google upload before sign-in (error 8); the third stopped because the MCP server was down (error 9) |
-| Tests | 41 unit tests; 16 end-to-end checks | 14/14 node tests |
+| Tests | 47 unit tests; 16 end-to-end checks | 14/14 node tests |
 | How cost is tracked | Exact token counts per step | Estimated in the workflow; exact from `run_n8n.py` |
 | Strengths | Typed state, code-level retries and validation, chatbot | Visual debugging, step-by-step execution in the editor, no code needed to change prompts |
 
@@ -487,3 +537,4 @@ measure reliability properly.
 | Sample Google Doc output | **CrewAI:** link in `output/20261213-122634/google_doc.json`; PDF `output/20261213-122634/05_gtm_strategy_document.pdf`. **n8n:** link in `output/n8n/20261213-145013_metrics.json` (`google_doc.url`); PDF `output/n8n/20261213-145013_gtm_strategy_document.pdf` |
 | CrewAI chatbot screenshots | `docs/screenshots/` (from a `crewai chat` session) |
 | Documentation | This README |
+| Project write-up (PDF) | `docs/project_writeup.pdf` |
